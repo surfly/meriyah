@@ -98,10 +98,8 @@ export declare const enum Flags {
     NonSimpleParameterList = 128,
     HasStrictReserved = 256,
     StrictEvalArguments = 512,
-    DisallowCall = 1024,
     HasOptionalChaining = 2048,
-    EightAndNine = 4096,
-    DisallowInvoke = 8192
+    EightAndNine = 4096
 }
 export declare const enum HoistedClassFlags {
     None = 0,
