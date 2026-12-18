@@ -126,6 +126,48 @@ exports[`Private methods > Private methods (fail) > class A { #x; fn() { return 
     |                                   ^ Private identifier #y is not defined"
 `;
 
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete ((this?.#x)) } } 1`] = `
+"SyntaxError [1:40-1:41]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete ((this?.#x)) } }
+    |                                         ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete (this.#x) } } 1`] = `
+"SyntaxError [1:37-1:38]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete (this.#x) } }
+    |                                      ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete (this?.#x) } } 1`] = `
+"SyntaxError [1:38-1:39]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete (this?.#x) } }
+    |                                       ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete f()?.#x } } 1`] = `
+"SyntaxError [1:35-1:36]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete f()?.#x } }
+    |                                    ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete this.a?.#x } } 1`] = `
+"SyntaxError [1:38-1:39]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete this.a?.#x } }
+    |                                       ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete this?.#x } } 1`] = `
+"SyntaxError [1:36-1:37]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete this?.#x } }
+    |                                     ^ Private fields can not be deleted"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { #x; m() { delete this?.a.#x } } 1`] = `
+"SyntaxError [1:38-1:39]: Private fields can not be deleted
+> 1 | class A { #x; m() { delete this?.a.#x } }
+    |                                       ^ Private fields can not be deleted"
+`;
+
 exports[`Private methods > Private methods (fail) > class A { #x; m() { this.# x; }} 1`] = `
 "SyntaxError [1:25-1:26]: '#' not followed by identifier
 > 1 | class A { #x; m() { this.# x; }}
@@ -172,6 +214,18 @@ exports[`Private methods > Private methods (fail) > class A { get #x() {} get #x
 "SyntaxError [1:27-1:28]: Duplicate private identifier #x
 > 1 | class A { get #x() {} get #x() {} }
     |                            ^ Duplicate private identifier #x"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { m() { class B { [this.#x]() {} } } } #x 1`] = `
+"SyntaxError [1:33-1:34]: Private identifier #x is not defined
+> 1 | class A { m() { class B { [this.#x]() {} } } } #x
+    |                                  ^ Private identifier #x is not defined"
+`;
+
+exports[`Private methods > Private methods (fail) > class A { m() { class B { m() { this.#y } } } #x } 1`] = `
+"SyntaxError [1:38-1:39]: Private identifier #y is not defined
+> 1 | class A { m() { class B { m() { this.#y } } } #x }
+    |                                       ^ Private identifier #y is not defined"
 `;
 
 exports[`Private methods > Private methods (fail) > class A { method() { this.\\u0023field; } } 1`] = `
@@ -247,9 +301,9 @@ exports[`Private methods > Private methods (fail) > class C { #method() { a() { 
 `;
 
 exports[`Private methods > Private methods (fail) > class C { #x = () => arguments; } 1`] = `
-"SyntaxError [1:30-1:31]: A class field initializer or static block may not contain arguments
+"SyntaxError [1:21-1:30]: A class field initializer or static block may not contain arguments
 > 1 | class C { #x = () => arguments; }
-    |                               ^ A class field initializer or static block may not contain arguments"
+    |                      ^^^^^^^^^ A class field initializer or static block may not contain arguments"
 `;
 
 exports[`Private methods > Private methods (fail) > class C { async \\u0023m() {} } } 1`] = `
@@ -295,15 +349,15 @@ exports[`Private methods > Private methods (fail) > class C { static async *#gen
 `;
 
 exports[`Private methods > Private methods (fail) > class C { static async *#gen() { void yield; } } 1`] = `
-"SyntaxError [1:43-1:44]: Invalid left-hand side in assignment
+"SyntaxError [1:38-1:43]: Invalid left-hand side in assignment
 > 1 | class C { static async *#gen() { void yield; } }
-    |                                            ^ Invalid left-hand side in assignment"
+    |                                       ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Private methods > Private methods (fail) > class C { static async *#gen() { yield: ; } } 1`] = `
-"SyntaxError [1:38-1:39]: Unexpected strict mode reserved word
+"SyntaxError [1:38-1:39]: Unexpected token: ':'
 > 1 | class C { static async *#gen() { yield: ; } }
-    |                                       ^ Unexpected strict mode reserved word"
+    |                                       ^ Unexpected token: ':'"
 `;
 
 exports[`Private methods > Private methods (fail) > class C{ #method() { #"p" = x } } 1`] = `
@@ -1588,6 +1642,444 @@ exports[`Private methods > Private methods (pass) > class A { get #foo/*{ declar
             },
             "kind": "get",
             "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "A",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Private methods > Private methods (pass) > class A { m() { class B { [#x in a]() {} } } #x; } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "m",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "body": {
+                      "body": [
+                        {
+                          "computed": true,
+                          "key": {
+                            "left": {
+                              "name": "x",
+                              "type": "PrivateIdentifier",
+                            },
+                            "operator": "in",
+                            "right": {
+                              "name": "a",
+                              "type": "Identifier",
+                            },
+                            "type": "BinaryExpression",
+                          },
+                          "kind": "method",
+                          "static": false,
+                          "type": "MethodDefinition",
+                          "value": {
+                            "async": false,
+                            "body": {
+                              "body": [],
+                              "type": "BlockStatement",
+                            },
+                            "generator": false,
+                            "id": null,
+                            "params": [],
+                            "type": "FunctionExpression",
+                          },
+                        },
+                      ],
+                      "type": "ClassBody",
+                    },
+                    "id": {
+                      "name": "B",
+                      "type": "Identifier",
+                    },
+                    "superClass": null,
+                    "type": "ClassDeclaration",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "PrivateIdentifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "A",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Private methods > Private methods (pass) > class A { m() { class B { m() { class C { m() { this.#x; } } } } } #x; } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "m",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "body": {
+                      "body": [
+                        {
+                          "computed": false,
+                          "key": {
+                            "name": "m",
+                            "type": "Identifier",
+                          },
+                          "kind": "method",
+                          "static": false,
+                          "type": "MethodDefinition",
+                          "value": {
+                            "async": false,
+                            "body": {
+                              "body": [
+                                {
+                                  "body": {
+                                    "body": [
+                                      {
+                                        "computed": false,
+                                        "key": {
+                                          "name": "m",
+                                          "type": "Identifier",
+                                        },
+                                        "kind": "method",
+                                        "static": false,
+                                        "type": "MethodDefinition",
+                                        "value": {
+                                          "async": false,
+                                          "body": {
+                                            "body": [
+                                              {
+                                                "expression": {
+                                                  "computed": false,
+                                                  "object": {
+                                                    "type": "ThisExpression",
+                                                  },
+                                                  "optional": false,
+                                                  "property": {
+                                                    "name": "x",
+                                                    "type": "PrivateIdentifier",
+                                                  },
+                                                  "type": "MemberExpression",
+                                                },
+                                                "type": "ExpressionStatement",
+                                              },
+                                            ],
+                                            "type": "BlockStatement",
+                                          },
+                                          "generator": false,
+                                          "id": null,
+                                          "params": [],
+                                          "type": "FunctionExpression",
+                                        },
+                                      },
+                                    ],
+                                    "type": "ClassBody",
+                                  },
+                                  "id": {
+                                    "name": "C",
+                                    "type": "Identifier",
+                                  },
+                                  "superClass": null,
+                                  "type": "ClassDeclaration",
+                                },
+                              ],
+                              "type": "BlockStatement",
+                            },
+                            "generator": false,
+                            "id": null,
+                            "params": [],
+                            "type": "FunctionExpression",
+                          },
+                        },
+                      ],
+                      "type": "ClassBody",
+                    },
+                    "id": {
+                      "name": "B",
+                      "type": "Identifier",
+                    },
+                    "superClass": null,
+                    "type": "ClassDeclaration",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "PrivateIdentifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "A",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Private methods > Private methods (pass) > class A { m() { class B { m() { return this.#x; } } } #x; } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "m",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "body": {
+                      "body": [
+                        {
+                          "computed": false,
+                          "key": {
+                            "name": "m",
+                            "type": "Identifier",
+                          },
+                          "kind": "method",
+                          "static": false,
+                          "type": "MethodDefinition",
+                          "value": {
+                            "async": false,
+                            "body": {
+                              "body": [
+                                {
+                                  "argument": {
+                                    "computed": false,
+                                    "object": {
+                                      "type": "ThisExpression",
+                                    },
+                                    "optional": false,
+                                    "property": {
+                                      "name": "x",
+                                      "type": "PrivateIdentifier",
+                                    },
+                                    "type": "MemberExpression",
+                                  },
+                                  "type": "ReturnStatement",
+                                },
+                              ],
+                              "type": "BlockStatement",
+                            },
+                            "generator": false,
+                            "id": null,
+                            "params": [],
+                            "type": "FunctionExpression",
+                          },
+                        },
+                      ],
+                      "type": "ClassBody",
+                    },
+                    "id": {
+                      "name": "B",
+                      "type": "Identifier",
+                    },
+                    "superClass": null,
+                    "type": "ClassDeclaration",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "PrivateIdentifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "A",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Private methods > Private methods (pass) > class A { m() { class B { y = this.#x; } } static #x() {} } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "m",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "body": {
+                      "body": [
+                        {
+                          "computed": false,
+                          "key": {
+                            "name": "y",
+                            "type": "Identifier",
+                          },
+                          "static": false,
+                          "type": "PropertyDefinition",
+                          "value": {
+                            "computed": false,
+                            "object": {
+                              "type": "ThisExpression",
+                            },
+                            "optional": false,
+                            "property": {
+                              "name": "x",
+                              "type": "PrivateIdentifier",
+                            },
+                            "type": "MemberExpression",
+                          },
+                        },
+                      ],
+                      "type": "ClassBody",
+                    },
+                    "id": {
+                      "name": "B",
+                      "type": "Identifier",
+                    },
+                    "superClass": null,
+                    "type": "ClassDeclaration",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "PrivateIdentifier",
+            },
+            "kind": "method",
+            "static": true,
             "type": "MethodDefinition",
             "value": {
               "async": false,

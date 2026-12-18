@@ -240,17 +240,17 @@ export function scanSingleToken(parser: Parser, context: Context, state: LexerSt
           return scanPrivateIdentifier(parser);
 
         case Token.WhiteSpace:
-          advanceChar(parser);
+          while (advanceChar(parser) === Chars.Space && parser.index + 1 < parser.end);
           break;
 
         case Token.CarriageReturn:
-          state |= LexerState.NewLine | LexerState.LastIsCR;
+          state |= LexerState.NewLine;
           scanNewLine(parser);
           break;
 
         case Token.LineFeed:
-          consumeLineFeed(parser, state);
-          state = (state & ~LexerState.LastIsCR) | LexerState.NewLine;
+          consumeLineFeed(parser);
+          state |= LexerState.NewLine;
           break;
 
         // `<`, `<=`, `<<`, `<<=`, `<!--`
@@ -271,6 +271,8 @@ export function scanSingleToken(parser: Parser, context: Context, state: LexerSt
               // Treat HTML begin-comment as comment-till-end-of-line.
               const index = parser.index + 1;
               if (
+                parser.options.webcompat &&
+                !(context & Context.Module) &&
                 index + 1 < parser.end &&
                 source.charCodeAt(index) === Chars.Hyphen &&
                 source.charCodeAt(index + 1) == Chars.Hyphen
@@ -386,7 +388,13 @@ export function scanSingleToken(parser: Parser, context: Context, state: LexerSt
 
           if (ch === Chars.Hyphen) {
             advanceChar(parser);
-            if ((state & LexerState.NewLine || isStartOfLine) && parser.currentChar === Chars.GreaterThan) {
+            if (
+              parser.currentChar === Chars.GreaterThan &&
+              (state & LexerState.NewLine ||
+                isStartOfLine ||
+                // First token after a hashbang line
+                (parser.getToken() === Token.EOF && parser.line > 1))
+            ) {
               if (!parser.options.webcompat) parser.report(Errors.HtmlCommentInWebCompat);
               advanceChar(parser);
               state = skipSingleHTMLComment(
@@ -575,7 +583,7 @@ export function scanSingleToken(parser: Parser, context: Context, state: LexerSt
       }
     } else {
       if ((char ^ Chars.LineSeparator) <= 1) {
-        state = (state & ~LexerState.LastIsCR) | LexerState.NewLine;
+        state |= LexerState.NewLine;
         scanNewLine(parser);
         continue;
       }

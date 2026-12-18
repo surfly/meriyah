@@ -5,6 +5,51 @@ import { parseSource } from '../../../src/parser.ts';
 import { fail, pass } from '../../test-utils.ts';
 
 describe('Module - Export', () => {
+  it('parses async as a synchronous arrow parameter in default exports', () => {
+    for (const source of [
+      'export default async => async;',
+      'export default async => async + 1;',
+      'export default async => { return async; };',
+      'export default async /* comment */ => 1;',
+    ]) {
+      for (const lexical of [false, true]) {
+        const program = parseSource(source, { sourceType: 'module', ranges: true, lexical });
+        t.equal(program.body.length, 1);
+        const exported = program.body[0];
+        t.ok(exported.type === 'ExportDefaultDeclaration');
+        const { declaration } = exported;
+        t.ok(declaration.type === 'ArrowFunctionExpression');
+        t.equal(declaration.async, false);
+        t.equal(declaration.generator, false);
+        t.equal(declaration.params.length, 1);
+        const parameter = declaration.params[0];
+        t.ok(parameter.type === 'Identifier');
+        t.equal(parameter.name, 'async');
+        t.deepEqual(parameter.range, [15, 20]);
+        t.deepEqual(declaration.range, [15, source.length - 1]);
+      }
+    }
+  });
+
+  it('rejects a line break before the default-export arrow and await in its synchronous body', () => {
+    for (const source of [
+      'export default async\n=> 1;',
+      'export default async /*\n*/ => 1;',
+      'export default async => await value;',
+    ]) {
+      for (const lexical of [false, true]) {
+        t.throws(() => parseSource(source, { sourceType: 'module', lexical }));
+      }
+    }
+  });
+
+  it('registers the async-named default-export arrow parameter in its own scope', () => {
+    t.doesNotThrow(() =>
+      parseSource('const async = 1; export default async => async;', { sourceType: 'module', lexical: true }),
+    );
+    t.throws(() => parseSource('export default async => { let async; };', { sourceType: 'module', lexical: true }));
+  });
+
   // Async await module errors
   for (const text of [
     'export default (async function await() {})',
@@ -469,6 +514,13 @@ describe('Module - Export', () => {
     { code: 'export let a = 1;\nexport async function a() {}', options: { sourceType: 'module', lexical: true } },
     { code: 'const a = 1; export {a as "a", a as "a"}', options: { sourceType: 'module', lexical: true } },
     { code: 'const a = 1; export {a as "", a as ""}', options: { sourceType: 'module', lexical: true } },
+    { code: 'export { if }', options: { sourceType: 'module' } },
+    { code: 'export { if as x }', options: { sourceType: 'module' } },
+    { code: 'var x; export { x, static }', options: { sourceType: 'module' } },
+    { code: 'export { await }', options: { sourceType: 'module' } },
+    { code: String.raw`export { \u0069f }`, options: { sourceType: 'module' } },
+    { code: String.raw`export { st\u0061tic as x }`, options: { sourceType: 'module' } },
+    { code: String.raw`export { \u0061wait }`, options: { sourceType: 'module', lexical: true } },
   ]);
 
   for (const text of [
@@ -696,7 +748,6 @@ describe('Module - Export', () => {
     'export var foo; export let foo;',
     'export let foo; export let foo;',
     'var a,b; export {c, d}; export {e};',
-    'export { for }',
     'export {b as a}; export {a};',
     'export {a}; export {b as c};',
     'export {x}; export let {...x} = y;',
@@ -795,6 +846,11 @@ describe('Module - Export', () => {
     { code: 'export default class f{}; export {f};', options: { sourceType: 'module', lexical: true } },
     { code: 'export default function f(){}; export {f};', options: { sourceType: 'module', lexical: true } },
     { code: 'export default async \nfunction f(){}', options: { sourceType: 'module' } },
+    { code: 'export default async + 1;', options: { sourceType: 'module', ranges: true } },
+    { code: 'export default async.x;', options: { sourceType: 'module', ranges: true } },
+    { code: 'export default async\n(x)', options: { sourceType: 'module', ranges: true } },
+    { code: 'export default async(1) + 2;', options: { sourceType: 'module', ranges: true } },
+    { code: 'export default async x => x;', options: { sourceType: 'module', ranges: true } },
     { code: "export * as class from 'source';", options: { sourceType: 'module' } },
     { code: 'export * as ns from "source";', options: { sourceType: 'module' } },
     { code: 'export * from "a"', options: { sourceType: 'module', ranges: true } },
@@ -887,5 +943,10 @@ describe('Module - Export', () => {
     { code: 'export let a = 1;', options: { sourceType: 'module' } },
     { code: 'export * as "foo" from "./foo";', options: { sourceType: 'module' } },
     { code: String.raw`export { "\uD83C\uDF19" as "a"} from "./foo";`, options: { sourceType: 'module', loc: true } },
+    { code: String.raw`export { \u0069f } from "m";`, options: { sourceType: 'module', ranges: true } },
+    { code: String.raw`export { \u0069f as x, st\u0061tic as y } from "m";`, options: { sourceType: 'module' } },
+    { code: String.raw`var x; export { x as \u0069f };`, options: { sourceType: 'module', lexical: true } },
+    { code: String.raw`export { \u0061wait as x } from "m";`, options: { sourceType: 'module' } },
+    { code: String.raw`export * as \u0064efault from "m";`, options: { sourceType: 'module' } },
   ]);
 });

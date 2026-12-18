@@ -1,15 +1,15 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Statements - For of > Statements - For of (fail) > for (({x}) of [{x:1}]) {} 1`] = `
-"SyntaxError [1:11-1:13]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:10]: Invalid left-hand side in for-of
 > 1 | for (({x}) of [{x:1}]) {}
-    |            ^^ Invalid left-hand side in for-of"
+    |      ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for ((this) of []) {} 1`] = `
-"SyntaxError [1:12-1:14]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:11]: Invalid left-hand side in for-of
 > 1 | for ((this) of []) {}
-    |             ^^ Invalid left-hand side in for-of"
+    |      ^^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for ([...[a]] = 0 of {}); 1`] = `
@@ -18,16 +18,124 @@ exports[`Statements - For of > Statements - For of (fail) > for ([...[a]] = 0 of
     |                   ^^ Expected ';'"
 `;
 
+exports[`Statements - For of > Statements - For of (fail) > for ([...{a = 1}].x of y); 1`] = `
+"SyntaxError [1:10-1:15]: Invalid shorthand property initializer
+> 1 | for ([...{a = 1}].x of y);
+    |           ^^^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ([[a + b].c, (d, e)] of f); 1`] = `
+"SyntaxError [1:17-1:23]: Invalid left-hand side in for-of
+> 1 | for ([[a + b].c, (d, e)] of f);
+    |                  ^^^^^^ Invalid left-hand side in for-of"
+`;
+
 exports[`Statements - For of > Statements - For of (fail) > for ([] = 0 of {}); 1`] = `
 "SyntaxError [1:12-1:14]: Expected ';'
 > 1 | for ([] = 0 of {});
     |             ^^ Expected ';'"
 `;
 
+exports[`Statements - For of > Statements - For of (fail) > for ([{a = 1 }, {b = 2}].x of y); 1`] = `
+"SyntaxError [1:7-1:12]: Invalid shorthand property initializer
+> 1 | for ([{a = 1 }, {b = 2}].x of y);
+    |        ^^^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ([{a=1}].x of y); 1`] = `
+"SyntaxError [1:7-1:10]: Invalid shorthand property initializer
+> 1 | for ([{a=1}].x of y);
+    |        ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ([{a=1}][0] of y); 1`] = `
+"SyntaxError [1:7-1:10]: Invalid shorthand property initializer
+> 1 | for ([{a=1}][0] of y);
+    |        ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ([a + b] in c); 1`] = `
+"SyntaxError [1:6-1:11]: Invalid left-hand side in for-in
+> 1 | for ([a + b] in c);
+    |       ^^^^^ Invalid left-hand side in for-in"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ([a + b] of c); 1`] = `
+"SyntaxError [1:6-1:11]: Invalid left-hand side in for-of
+> 1 | for ([a + b] of c);
+    |       ^^^^^ Invalid left-hand side in for-of"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({ a: [b + c] } of d); 1`] = `
+"SyntaxError [1:11-1:16]: Invalid left-hand side in for-of
+> 1 | for ({ a: [b + c] } of d);
+    |            ^^^^^ Invalid left-hand side in for-of"
+`;
+
 exports[`Statements - For of > Statements - For of (fail) > for ({...rest, b} of [{}]) ; 1`] = `
-"SyntaxError [1:18-1:20]: Invalid left-hand side in for-of
+"SyntaxError [1:6-1:13]: Invalid left-hand side in for-of
 > 1 | for ({...rest, b} of [{}]) ;
-    |                   ^^ Invalid left-hand side in for-of"
+    |       ^^^^^^^ Invalid left-hand side in for-of"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a = 1, b = 2}.x of y); 1`] = `
+"SyntaxError [1:6-1:11]: Invalid shorthand property initializer
+> 1 | for ({a = 1, b = 2}.x of y);
+    |       ^^^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a = 1}[[{b = 2}] = c] of y); 1`] = `
+"SyntaxError [1:6-1:11]: Invalid shorthand property initializer
+> 1 | for ({a = 1}[[{b = 2}] = c] of y);
+    |       ^^^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}() of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}() of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}.x of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}.x of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}.x.y of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}.x.y of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}?.x of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}?.x of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}[k] of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}[k] of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({a=1}\`\` of y); 1`] = `
+"SyntaxError [1:6-1:9]: Invalid shorthand property initializer
+> 1 | for ({a=1}\`\` of y);
+    |       ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({b: {a=1}}.x of y); 1`] = `
+"SyntaxError [1:10-1:13]: Invalid shorthand property initializer
+> 1 | for ({b: {a=1}}.x of y);
+    |           ^^^ Invalid shorthand property initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for ({c: [{a = 1}] = z, d = 2}.x of y); 1`] = `
+"SyntaxError [1:24-1:29]: Invalid shorthand property initializer
+> 1 | for ({c: [{a = 1}] = z, d = 2}.x of y);
+    |                         ^^^^^ Invalid shorthand property initializer"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for ({p: x = 0} = 0 of {}); 1`] = `
@@ -85,9 +193,9 @@ exports[`Statements - For of > Statements - For of (fail) > for (const x = 1 of 
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (function(){} of x); 1`] = `
-"SyntaxError [1:18-1:20]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:17]: Invalid left-hand side in for-of
 > 1 | for (function(){} of x);
-    |                   ^^ Invalid left-hand side in for-of"
+    |      ^^^^^^^^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (let [...{ x } = []] of [[]]) {} 1`] = `
@@ -193,21 +301,21 @@ exports[`Statements - For of > Statements - For of (fail) > for (let[a+b] of x);
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (this of []) {} 1`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:9]: Invalid left-hand side in for-of
 > 1 | for (this of []) {}
-    |           ^^ Invalid left-hand side in for-of"
+    |      ^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (this of []); 1`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:9]: Invalid left-hand side in for-of
 > 1 | for (this of []);
-    |           ^^ Invalid left-hand side in for-of"
+    |      ^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (this of []; ;); 1`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:5-1:9]: Invalid left-hand side in for-of
 > 1 | for (this of []; ;);
-    |           ^^ Invalid left-hand side in for-of"
+    |      ^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (var ({x}) of [{x:1}]) {} 1`] = `
@@ -226,6 +334,18 @@ exports[`Statements - For of > Statements - For of (fail) > for (var [x] = 1 of 
 "SyntaxError [1:9-1:19]: 'for-of' loop head declarations can not have an initializer
 > 1 | for (var [x] = 1 of []) {}
     |          ^^^^^^^^^^ 'for-of' loop head declarations can not have an initializer"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for (var { x: (y) = foo() } of [{}]) {} 1`] = `
+"SyntaxError [1:28-1:30]: The binding declaration is not destructible
+> 1 | for (var { x: (y) = foo() } of [{}]) {}
+    |                             ^^ The binding declaration is not destructible"
+`;
+
+exports[`Statements - For of > Statements - For of (fail) > for (var { x: (y.z) = foo() } of [{}]) {} 1`] = `
+"SyntaxError [1:30-1:32]: The binding declaration is not destructible
+> 1 | for (var { x: (y.z) = foo() } of [{}]) {}
+    |                               ^^ The binding declaration is not destructible"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for (var i, j = 1 of {}) {} 1`] = `
@@ -283,33 +403,33 @@ exports[`Statements - For of > Statements - For of (fail) > for await (({x}) of 
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(([a]) of 0); 1`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:9]: Invalid left-hand side in for-of
 > 1 | for(([a]) of 0);
-    |           ^^ Invalid left-hand side in for-of"
+    |     ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(([a]) of 0); 2`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:9]: Invalid left-hand side in for-of
 > 1 | for(([a]) of 0);
-    |           ^^ Invalid left-hand side in for-of"
+    |     ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(([a]) of 0); 3`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:9]: Invalid left-hand side in for-of
 > 1 | for(([a]) of 0);
-    |           ^^ Invalid left-hand side in for-of"
+    |     ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(({a}) of 0); 1`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:9]: Invalid left-hand side in for-of
 > 1 | for(({a}) of 0);
-    |           ^^ Invalid left-hand side in for-of"
+    |     ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(({a}) of 0); 2`] = `
-"SyntaxError [1:10-1:12]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:9]: Invalid left-hand side in for-of
 > 1 | for(({a}) of 0);
-    |           ^^ Invalid left-hand side in for-of"
+    |     ^^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for({x} = 0 of {}); 1`] = `
@@ -427,9 +547,9 @@ exports[`Statements - For of > Statements - For of (fail) > for(const x of [], [
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(f() = 0 of {}); 1`] = `
-"SyntaxError [1:8-1:9]: Invalid left-hand side in assignment
+"SyntaxError [1:4-1:7]: Invalid left-hand side in assignment
 > 1 | for(f() = 0 of {});
-    |         ^ Invalid left-hand side in assignment"
+    |     ^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(let [,] = 0 of {}); 1`] = `
@@ -547,9 +667,9 @@ exports[`Statements - For of > Statements - For of (fail) > for(o[0] = 0 of {});
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(this of 0);  1`] = `
-"SyntaxError [1:9-1:11]: Invalid left-hand side in for-of
+"SyntaxError [1:4-1:8]: Invalid left-hand side in for-of
 > 1 | for(this of 0); 
-    |          ^^ Invalid left-hand side in for-of"
+    |     ^^^^ Invalid left-hand side in for-of"
 `;
 
 exports[`Statements - For of > Statements - For of (fail) > for(var [,] = 0 of {}); 1`] = `
@@ -1686,6 +1806,55 @@ exports[`Statements - For of > Statements - For of (pass) > for ({a: b.c}.foo of
       },
       "right": {
         "name": "d",
+        "type": "Identifier",
+      },
+      "type": "ForOfStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Statements - For of > Statements - For of (pass) > for ({a}.x of y); 1`] = `
+{
+  "body": [
+    {
+      "await": false,
+      "body": {
+        "type": "EmptyStatement",
+      },
+      "left": {
+        "computed": false,
+        "object": {
+          "properties": [
+            {
+              "computed": false,
+              "key": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "kind": "init",
+              "method": false,
+              "shorthand": true,
+              "type": "Property",
+              "value": {
+                "name": "a",
+                "type": "Identifier",
+              },
+            },
+          ],
+          "type": "ObjectExpression",
+        },
+        "optional": false,
+        "property": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "type": "MemberExpression",
+      },
+      "right": {
+        "name": "y",
         "type": "Identifier",
       },
       "type": "ForOfStatement",

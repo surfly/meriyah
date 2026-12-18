@@ -93,6 +93,24 @@ describe('Statements - For of', () => {
   }
 
   fail('Statements - For of (fail)', [
+    'for ([a + b] of c);',
+    'for ({ a: [b + c] } of d);',
+    'for ([[a + b].c, (d, e)] of f);',
+    'for ([a + b] in c);',
+    'for ({a=1}.x of y);',
+    'for ({a=1}[k] of y);',
+    'for ({a=1}.x.y of y);',
+    'for ({a=1}?.x of y);',
+    'for ({a=1}`` of y);',
+    'for ({b: {a=1}}.x of y);',
+    'for ([{a=1}][0] of y);',
+    'for ([{a=1}].x of y);',
+    'for ({a = 1, b = 2}.x of y);',
+    'for ({c: [{a = 1}] = z, d = 2}.x of y);',
+    'for ([...{a = 1}].x of y);',
+    'for ([{a = 1 }, {b = 2}].x of y);',
+    'for ({a = 1}[[{b = 2}] = c] of y);',
+    { code: 'for ({a=1}() of y);', options: { webcompat: true } },
     'for (let of x) y',
     'for (let x of a,b) c',
     'for (x in y of) ;',
@@ -202,6 +220,8 @@ describe('Statements - For of', () => {
     'for ([...[a]] = 0 of {});',
     'for ([] = 0 of {});',
     'for (let [...{ x } = []] of [[]]) {}',
+    'for (var { x: (y) = foo() } of [{}]) {}',
+    'for (var { x: (y.z) = foo() } of [{}]) {}',
   ]);
 
   for (const text of [
@@ -425,8 +445,8 @@ describe('Statements - For of', () => {
     'for (const { arrow = () => {} } of [{}]) {}',
     'for (var {} of [obj]) {}',
     'for (var { x: y = foo() } of [{}]) {}',
-    'for (var { x: (y) = foo() } of [{}]) {}',
-    'for (var { x: (y.z) = foo() } of [{}]) {}',
+    'for ({ x: (y) = foo() } of [{}]) {}',
+    'for ({ x: (y.z) = foo() } of [{}]) {}',
     'for (var { x: y = foo(1 / 2) } of [{}]) {}',
     'for (var { x: y = foo(() => a) } of [{}]) {}',
     'for (var { 1: y = foo(() => a) } of [{}]) {}',
@@ -486,6 +506,7 @@ describe('Statements - For of', () => {
   }
 
   pass('Statements - For of (pass)', [
+    'for ({a}.x of y);',
     'for (a of b);',
     'for (var a of b);',
     'for (let a of b);',

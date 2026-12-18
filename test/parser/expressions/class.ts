@@ -530,7 +530,12 @@ describe('Expressions - Class', () => {
   }
 
   fail('Expressions - Class', [
+    // The token after a concise arrow can not continue it without a group.
+    'class A { x = a => b++[c] }',
+    'class A { x = a => b++\n(c){} }',
     '0, class { static method(...x = []) { } };',
+    // A generator method name after a field can not continue the field's arrow initializer.
+    'class A { a = () => {} *b() {} }',
     { code: '(class { get [yield]() { return "get yield"; }})', options: { impliedStrict: true } },
     '(class { get [yield]() { return "get yield"; }}) (class { get [yield]() { return "get yield"; }})',
     'function foo() { (class { get [yield]() { return get yield"; }}) }',
@@ -595,6 +600,19 @@ describe('Expressions - Class', () => {
     'class C extends typeof x {}',
     'class C extends void x {}',
     'class C extends [...x=y] = b {}',
+    'class C extends a++ {}',
+    'class C extends a-- {}',
+    'class C extends a.b++ {}',
+    'x = class extends a.b-- {}',
+    'class C extends a[0]++ {}',
+    'class C extends this.x++ {}',
+    '(class extends (a)++ {})',
+    'async function f() { class C extends await x {} }',
+    'async function f() { (class extends await x.y {}) }',
+    'async () => { class C extends await x() {} }',
+    'class C { async m() { class D extends await x {} } }',
+    { code: 'class C extends await x {}', options: { sourceType: 'module' } },
+    { code: 'x = class extends await x {}', options: { sourceType: 'module' } },
     'class x { foo(x=new (yield)()){} }',
     'class x { foo(x=yield y){} }',
     'class x { foo(x=yield){} }',
@@ -1134,6 +1152,11 @@ describe('Expressions - Class', () => {
     });
   }
   pass('Expressions - Class (pass)', [
+    // A concise arrow ends before the next statement or class element through ASI.
+    'class A { x = a => b++\n[c](){} }',
+    'class A { static x = a => b++\n[c] = 1 }',
+    // The field ends before the generator method on the next line through ASI.
+    'class A { a = () => {}\n*b() {} }',
     outdent`
       class A {
         constructor() {
@@ -1250,6 +1273,13 @@ describe('Expressions - Class', () => {
     { code: '(class A {; ;; ;})', options: { ranges: true } },
     { code: '(class A extends B {})', options: { ranges: true } },
     { code: '(class A extends foo() {})', options: { ranges: true } },
+    'class C extends (a++) {}',
+    'async function f() { class C extends (await x) {} }',
+    'class C extends a?.b {}',
+    'class C extends new A {}',
+    'class C extends a`t` {}',
+    { code: 'class C extends import.meta.x {}', options: { sourceType: 'module' } },
+    'class C { m() { class D extends super.x {} } }',
     '(class A extends {} {})',
     { code: '(class A {a(){}})', options: { ranges: true } },
     { code: '(class A {constructor(){}})', options: { ranges: true } },
