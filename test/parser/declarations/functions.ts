@@ -126,6 +126,11 @@ describe('Declarations - Function', () => {
   }
 
   fail('Declarations - Functions (fail)', [
+    { code: 'function f({"a": b = 1}) { let b }', options: { lexical: true } },
+    { code: 'function f({[a]: b = 1}) { let b }', options: { lexical: true } },
+    'function f([(a) = 1]) {}',
+    'function f([`t`.x]) {}',
+    'function f({a: (b) = 1}) {}',
     'function a({x: {x: y}.length}){}',
     'function a({x: {}.length}){}',
     'function a({x: void x}){}',
@@ -590,6 +595,8 @@ describe('Declarations - Function', () => {
   }
 
   pass('Declarations - Function (pass)', [
+    'function f(eval, a = function() { "use strict"; }) {}',
+    'function f(static, a = () => { "use strict"; }) {}',
     { code: 'function w(casecase){y:j:function casecase(){}}', options: { webcompat: true, ranges: true } },
     'function* x() { for (const [j = yield] in (x) => {}) {} }',
     '"use strict"; function* g() { yield; }; f = ([...[,]] = g()) => {};',

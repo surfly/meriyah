@@ -1,6 +1,6 @@
 {
   "name": "meriyah",
-  "version": "7.4.0",
+  "version": "7.4.7",
   "description": "A 100% compliant, self-hosted javascript parser with high focus on both performance and stability",
   "main": "dist/meriyah.cjs",
   "module": "dist/meriyah.min.mjs",
@@ -76,7 +76,8 @@
     "postversion": "git push && git push --tags",
     "prepare": "husky",
     "generate-unicode": "node scripts/generate-unicode.mjs",
-    "generate-test262-whitelist": "npm run build && node test262/generate-test262-whitelist.mjs"
+    "generate-test262-whitelist": "npm run build && node test262/generate-test262-whitelist.mjs",
+    "differential": "npm run build && node scripts/differential.mjs"
   },
   "devDependencies": {
     "@babel/code-frame": "^8.0.0",
@@ -88,9 +89,9 @@
     "@types/estree": "^1.0.9",
     "@types/estree-jsx": "^1.0.5",
     "@types/node": "^26.5.1",
-    "@unicode/unicode-18.0.0": "^2.0.7",
+    "@unicode/unicode-18.0.0": "^2.1.0",
     "@vitest/coverage-v8": "^5.0.0",
-    "acorn": "^8.18.0",
+    "acorn": "^8.19.0",
     "acorn-jsx": "^5.3.2",
     "cross-env": "^10.1.0",
     "cspell": "^10.3.1",

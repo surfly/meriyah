@@ -621,6 +621,9 @@ describe('Statements - For in', () => {
     'for ({}.bar = x in obj);',
     'for ([].bar = x in obj);',
     'for ([]=1 in x);',
+    'for ({a=1}.x in y);',
+    'for ({a=1}[k] in y);',
+    'for ([{a=1}][0] in y);',
   ]);
   fail('Statements - For in (parenthesized origin fail)', [
     { code: 'for (var a = (x => {} in y);;);', options: { webcompat: false } },
@@ -652,6 +655,9 @@ describe('Statements - For in', () => {
     'for (var [] in x);',
     'for (var [foo,] in arr);',
     { code: 'for (var a = b in c);', options: { webcompat: true } },
+    { code: 'for (var a = (b) => c in d);', options: { webcompat: true } },
+    { code: 'for (var a = async () => c in d);', options: { webcompat: true } },
+    { code: 'for (var a = [b] = c in d);', options: { webcompat: true } },
     { code: 'for (var [foo,bar] in arr);', options: { ranges: true } },
     { code: 'for (let.x in {}) {}', options: { ranges: true } },
     { code: 'for (var [foo,,] in arr);', options: { ranges: true } },

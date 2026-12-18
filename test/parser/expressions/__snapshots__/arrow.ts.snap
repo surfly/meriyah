@@ -6,6 +6,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > !()=>{} 1`] = `
     |    ^^ \`=>\` is an invalid assignment target"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > !yield => 1 1`] = `
+"SyntaxError [1:7-1:9]: \`=>\` is an invalid assignment target
+> 1 | !yield => 1
+    |        ^^ \`=>\` is an invalid assignment target"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > "a" => {} 1`] = `
 "SyntaxError [1:4-1:6]: Unexpected token: '=>'
 > 1 | "a" => {}
@@ -22,6 +28,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > "use strict"; let =>
 "SyntaxError [1:18-1:20]: \`let\` declaration not allowed here and \`let\` cannot be a regular var name in strict mode
 > 1 | "use strict"; let => {}
     |                   ^^ \`let\` declaration not allowed here and \`let\` cannot be a regular var name in strict mode"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > "use strict"; x = let => 1; 1`] = `
+"SyntaxError [1:22-1:24]: Can not use \`let\` as variable name in strict mode
+> 1 | "use strict"; x = let => 1;
+    |                       ^^ Can not use \`let\` as variable name in strict mode"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ("a") => {} 1`] = `
@@ -52,6 +64,14 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (()) => 0 2`] = `
 "SyntaxError [1:3-1:4]: Expected '=>'
 > 1 | (()) => 0
     |    ^ Expected '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (()=>{}
+++x) 1`] = `
+"SyntaxError [2:0-2:2]: Expected ')'
+  1 | (()=>{}
+> 2 | ++x)
+    | ^^ Expected ')'"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ((a)
@@ -159,9 +179,9 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > ((x, y, z)) => 0 4`]
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ((x, z) => y) = {} 1`] = `
-"SyntaxError [1:14-1:15]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:13]: Invalid left-hand side in assignment
 > 1 | ((x, z) => y) = {}
-    |               ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > () <= 0 1`] = `
@@ -228,22 +248,6 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > () ? 0 1`] = `
 "SyntaxError [1:3-1:4]: Expected '=>'
 > 1 | () ? 0
     |    ^ Expected '=>'"
-`;
-
-exports[`Expressions - Arrow > Expressions - Array (fail) > ()=>{}
-++x 1`] = `
-"SyntaxError [2:0-2:2]: An arrow function can not have a postfix update operator
-  1 | ()=>{}
-> 2 | ++x
-    | ^^ An arrow function can not have a postfix update operator"
-`;
-
-exports[`Expressions - Arrow > Expressions - Array (fail) > ()=>{}
---x 1`] = `
-"SyntaxError [2:0-2:2]: An arrow function can not have a postfix update operator
-  1 | ()=>{}
-> 2 | --x
-    | ^^ An arrow function can not have a postfix update operator"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ()=>{}++ 1`] = `
@@ -396,6 +400,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (..a, ...b) => c 1`]
     |  ^ Unexpected token: '.'"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > ([(a) = 1]) => {}; 1`] = `
+"SyntaxError [1:12-1:14]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | ([(a) = 1]) => {};
+    |             ^^ The left-hand side of the arrow can only be destructed through assignment"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > ([(a)]) => {}; 1`] = `
 "SyntaxError [1:8-1:10]: The left-hand side of the arrow can only be destructed through assignment
 > 1 | ([(a)]) => {};
@@ -403,9 +413,9 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > ([(a)]) => {}; 1`] =
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ([...(x), y] = z) => 0 1`] = `
-"SyntaxError [1:15-1:16]: Invalid left-hand side in assignment
+"SyntaxError [1:2-1:8]: Invalid left-hand side in assignment
 > 1 | ([...(x), y] = z) => 0
-    |                ^ Invalid left-hand side in assignment"
+    |   ^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ([...x.y] = z) => z 1`] = `
@@ -424,6 +434,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > ([[[[[[[[[[[[[[[[[[[
 "SyntaxError [1:50-1:52]: The left-hand side of the arrow can only be destructed through assignment
 > 1 | ([[[[[[[[[[[[[[[[[[[[{a:b[0]}]]]]]]]]]]]]]]]]]]]])=>0;
     |                                                   ^^ The left-hand side of the arrow can only be destructed through assignment"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > ([\`t\`[0]]) => {}; 1`] = `
+"SyntaxError [1:11-1:13]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | ([\`t\`[0]]) => {};
+    |            ^^ The left-hand side of the arrow can only be destructed through assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > ([{"foo": y.z} = a]) => b 1`] = `
@@ -588,6 +604,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > ({a, b} => 42) 1`] =
     |         ^^ Expected ')'"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > ({a: (b) = 1}) => {}; 1`] = `
+"SyntaxError [1:15-1:17]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | ({a: (b) = 1}) => {};
+    |                ^^ The left-hand side of the arrow can only be destructed through assignment"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > ({a:b[0]}) => x 1`] = `
 "SyntaxError [1:11-1:13]: The left-hand side of the arrow can only be destructed through assignment
 > 1 | ({a:b[0]}) => x
@@ -747,9 +769,9 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (a => a) + 1`] = `
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (a()=0)=>0 1`] = `
-"SyntaxError [1:4-1:5]: Invalid left-hand side in assignment
+"SyntaxError [1:1-1:4]: Invalid left-hand side in assignment
 > 1 | (a()=0)=>0
-    |     ^ Invalid left-hand side in assignment"
+    |  ^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (a)
@@ -860,6 +882,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (a, 32) => {} 1`] = 
 "SyntaxError [1:8-1:10]: Unexpected token: '=>'
 > 1 | (a, 32) => {}
     |         ^^ Unexpected token: '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (a, async(b)) => 1 1`] = `
+"SyntaxError [1:14-1:16]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | (a, async(b)) => 1
+    |               ^^ The left-hand side of the arrow can only be destructed through assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (a, b - c) => {} 1`] = `
@@ -1021,9 +1049,9 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (a/*
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (a=/i/) = /i/ 1`] = `
-"SyntaxError [1:8-1:9]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:7]: Invalid left-hand side in assignment
 > 1 | (a=/i/) = /i/
-    |         ^ Invalid left-hand side in assignment"
+    | ^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (a=1 => 42) 1`] = `
@@ -1075,15 +1103,27 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (async (...a,) => {}
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (async (x, z) => y) = {} 1`] = `
-"SyntaxError [1:20-1:21]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:19]: Invalid left-hand side in assignment
 > 1 | (async (x, z) => y) = {}
-    |                     ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (async x => y) = {} 1`] = `
-"SyntaxError [1:15-1:16]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:14]: Invalid left-hand side in assignment
 > 1 | (async x => y) = {}
-    |                ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^^^^^^^ Invalid left-hand side in assignment"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (async() = 1) => 1 1`] = `
+"SyntaxError [1:14-1:16]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | (async() = 1) => 1
+    |               ^^ The left-hand side of the arrow can only be destructed through assignment"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (async()) => 1 1`] = `
+"SyntaxError [1:10-1:12]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | (async()) => 1
+    |           ^^ The left-hand side of the arrow can only be destructed through assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (b = (a,)) => {} 1`] = `
@@ -1225,15 +1265,15 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (p\\x61ckage) => { }
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (x => y) = {} 1`] = `
-"SyntaxError [1:9-1:10]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:8]: Invalid left-hand side in assignment
 > 1 | (x => y) = {}
-    |          ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (x => y) = {} 2`] = `
-"SyntaxError [1:9-1:10]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:8]: Invalid left-hand side in assignment
 > 1 | (x => y) = {}
-    |          ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (x) 
@@ -1242,6 +1282,18 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (x)
   1 | (x) 
 > 2 |  => d;
     |  ^^ No line break is allowed after '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (x) => {}?.[0] 1`] = `
+"SyntaxError [1:9-1:11]: Block body arrows can not be immediately accessed without a group
+> 1 | (x) => {}?.[0]
+    |          ^^ Block body arrows can not be immediately accessed without a group"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (x) => {}\`a\${b}c\` 1`] = `
+"SyntaxError [1:9-1:13]: Block body arrows can not be immediately accessed without a group
+> 1 | (x) => {}\`a\${b}c\`
+    |          ^^^^ Block body arrows can not be immediately accessed without a group"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (x, (y)) => 0 1`] = `
@@ -1278,6 +1330,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > (x, /x/g) => x 2`] =
 "SyntaxError [1:10-1:12]: Unexpected token: '=>'
 > 1 | (x, /x/g) => x
     |           ^^ Unexpected token: '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > (x, {"a": this.y = 1}) => {}; 1`] = `
+"SyntaxError [1:23-1:25]: The left-hand side of the arrow can only be destructed through assignment
+> 1 | (x, {"a": this.y = 1}) => {};
+    |                        ^^ The left-hand side of the arrow can only be destructed through assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > (x, y)[7] => {} 1`] = `
@@ -1364,6 +1422,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > \\u0061sync () => {}
     |               ^^ Unexpected token: '=>'"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > \`\${b => await b}\`; 1`] = `
+"SyntaxError [1:8-1:13]: Await is only valid in async functions
+> 1 | \`\${b => await b}\`;
+    |         ^^^^^ Await is only valid in async functions"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > {} => {} 1`] = `
 "SyntaxError [1:3-1:5]: Unexpected token: '=>'
 > 1 | {} => {}
@@ -1386,6 +1450,18 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > -a => {} 2`] = `
 "SyntaxError [1:3-1:5]: \`=>\` is an invalid assignment target
 > 1 | -a => {}
     |    ^^ \`=>\` is an invalid assignment target"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > -await => 1 1`] = `
+"SyntaxError [1:7-1:9]: \`=>\` is an invalid assignment target
+> 1 | -await => 1
+    |        ^^ \`=>\` is an invalid assignment target"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > -static => 1 1`] = `
+"SyntaxError [1:8-1:10]: \`=>\` is an invalid assignment target
+> 1 | -static => 1
+    |         ^^ \`=>\` is an invalid assignment target"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > 0 || () => 0 1`] = `
@@ -1476,6 +1552,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > a => (b => (a + b) 1
     |                  ^ Expected ')'"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > a => let => b; 1`] = `
+"SyntaxError [1:9-1:11]: Can not use \`let\` as variable name in strict mode
+> 1 | a => let => b;
+    |          ^^ Can not use \`let\` as variable name in strict mode"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > a++ => {} 1`] = `
 "SyntaxError [1:4-1:6]: Unexpected token: '=>'
 > 1 | a++ => {}
@@ -1524,10 +1606,28 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > arguments => { 'use 
     |                              ^^^^^^ Unexpected eval or arguments in strict mode"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > async ([(a) = 1]) => {}; 1`] = `
+"SyntaxError [1:18-1:20]: Invalid left-hand side in async arrow
+> 1 | async ([(a) = 1]) => {};
+    |                   ^^ Invalid left-hand side in async arrow"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > async (x = 1) => {"use strict"} 1`] = `
 "SyntaxError [1:18-1:31]: Illegal 'use strict' directive in function with non-simple parameter list
 > 1 | async (x = 1) => {"use strict"}
     |                   ^^^^^^^^^^^^^ Illegal 'use strict' directive in function with non-simple parameter list"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > async (x) => {}?.() 1`] = `
+"SyntaxError [1:15-1:17]: Block body arrows can not be immediately accessed without a group
+> 1 | async (x) => {}?.()
+    |                ^^ Block body arrows can not be immediately accessed without a group"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > async function f() { await implements => 1 } 1`] = `
+"SyntaxError [1:38-1:40]: \`=>\` is an invalid assignment target
+> 1 | async function f() { await implements => 1 }
+    |                                       ^^ \`=>\` is an invalid assignment target"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > async("foo".bar) => x 1`] = `
@@ -1560,6 +1660,14 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > bar ? (=> 0) : baz; 
     |        ^^ Unexpected token: '=>'"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > bar[()=>{}
+--x]; 1`] = `
+"SyntaxError [2:0-2:2]: Expected ']'
+  1 | bar[()=>{}
+> 2 | --x];
+    | ^^ Expected ']'"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > enum => 1; 1`] = `
 "SyntaxError [1:0-1:4]: Unexpected token: 'enum'
 > 1 | enum => 1;
@@ -1579,15 +1687,15 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > eval => { 'use stric
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > f = ([...[ x ] = []] = []) => {}; 1`] = `
-"SyntaxError [1:23-1:24]: Invalid left-hand side in assignment
+"SyntaxError [1:6-1:19]: Invalid left-hand side in assignment
 > 1 | f = ([...[ x ] = []] = []) => {};
-    |                        ^ Invalid left-hand side in assignment"
+    |       ^^^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > f = ([...[x], y] = [1, 2, 3]) => {}; 1`] = `
-"SyntaxError [1:19-1:20]: Invalid left-hand side in assignment
+"SyntaxError [1:6-1:12]: Invalid left-hand side in assignment
 > 1 | f = ([...[x], y] = [1, 2, 3]) => {};
-    |                    ^ Invalid left-hand side in assignment"
+    |       ^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > f = ([...{ x } = []]) => {}; 1`] = `
@@ -1608,6 +1716,26 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > f = ([...{ x }, y]) 
     |                     ^^ The left-hand side of the arrow can only be destructed through assignment"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > f(a => b++
+(c)) 1`] = `
+"SyntaxError [2:0-2:1]: Expected ')'
+  1 | f(a => b++
+> 2 | (c))
+    | ^ Expected ')'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > f(b => await + x); 1`] = `
+"SyntaxError [1:7-1:12]: Await is only valid in async functions
+> 1 | f(b => await + x);
+    |        ^^^^^ Await is only valid in async functions"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > f(let => 1); 1`] = `
+"SyntaxError [1:6-1:8]: Can not use \`let\` as variable name in strict mode
+> 1 | f(let => 1);
+    |       ^^ Can not use \`let\` as variable name in strict mode"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > foo bar => zoo 1`] = `
 "SyntaxError [1:4-1:7]: Unexpected token: 'identifier'
 > 1 | foo bar => zoo
@@ -1618,6 +1746,26 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > function *a() { yiel
 "SyntaxError [1:22-1:24]: Unexpected token: '=>'
 > 1 | function *a() { yield => foo }
     |                       ^^ Unexpected token: '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > function f(){ return a => b++(c) } 1`] = `
+"SyntaxError [1:29-1:30]: Unexpected token: '('
+> 1 | function f(){ return a => b++(c) }
+    |                              ^ Unexpected token: '('"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > function f(eval, a = (static) => { "use strict"; }) {} 1`] = `
+"SyntaxError [1:49-1:50]: Unexpected strict mode reserved word
+> 1 | function f(eval, a = (static) => { "use strict"; }) {}
+    |                                                  ^ Unexpected strict mode reserved word"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > function f(static) {}
+let => { "use strict"; } 1`] = `
+"SyntaxError [2:0-2:3]: Unexpected strict mode reserved word
+  1 | function f(static) {}
+> 2 | let => { "use strict"; }
+    | ^^^ Unexpected strict mode reserved word"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > function foo(package) { } 1`] = `
@@ -1654,6 +1802,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > left = (aSize.width/
 "SyntaxError [1:26-1:27]: \`=>\` is an invalid assignment target
 > 1 | left = (aSize.width/2) - ()
     |                           ^ \`=>\` is an invalid assignment target"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > let => { "use strict"; } 1`] = `
+"SyntaxError [1:0-1:3]: Unexpected strict mode reserved word
+> 1 | let => { "use strict"; }
+    | ^^^ Unexpected strict mode reserved word"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > let => {} 1`] = `
@@ -1702,6 +1856,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > package => { "use st
 "SyntaxError [1:27-1:28]: Unexpected strict mode reserved word
 > 1 | package => { "use strict"; }
     |                            ^ Unexpected strict mode reserved word"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > typeof package => 1 1`] = `
+"SyntaxError [1:15-1:17]: \`=>\` is an invalid assignment target
+> 1 | typeof package => 1
+    |                ^^ \`=>\` is an invalid assignment target"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > var a = () 
@@ -1754,6 +1914,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > var af = arguments =
     |                    ^^ Unexpected eval or arguments in strict mode"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > var af = async let => 1; 1`] = `
+"SyntaxError [1:15-1:18]: Can not use \`let\` as variable name in strict mode
+> 1 | var af = async let => 1;
+    |                ^^^ Can not use \`let\` as variable name in strict mode"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > var af = enum => 1; 1`] = `
 "SyntaxError [1:9-1:13]: Unexpected token: 'enum'
 > 1 | var af = enum => 1;
@@ -1764,6 +1930,12 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > var af = eval => 1; 
 "SyntaxError [1:14-1:16]: Unexpected eval or arguments in strict mode
 > 1 | var af = eval => 1;
     |               ^^ Unexpected eval or arguments in strict mode"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > var af = let => 1; 1`] = `
+"SyntaxError [1:13-1:15]: Can not use \`let\` as variable name in strict mode
+> 1 | var af = let => 1;
+    |              ^^ Can not use \`let\` as variable name in strict mode"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > var af = package => 1; 1`] = `
@@ -1798,6 +1970,36 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > x
   1 | x 
 > 2 |  => d;
     |  ^^ No line break is allowed after '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = () => {}
+&& b 1`] = `
+"SyntaxError [2:0-2:2]: Unexpected token: '&&'
+  1 | x = () => {}
+> 2 | && b
+    | ^^ Unexpected token: '&&'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = () => {}
+** 2 1`] = `
+"SyntaxError [2:0-2:2]: Unexpected token: '**'
+  1 | x = () => {}
+> 2 | ** 2
+    | ^^ Unexpected token: '**'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = () => {}
+in b 1`] = `
+"SyntaxError [2:0-2:2]: Unexpected token: 'in'
+  1 | x = () => {}
+> 2 | in b
+    | ^^ Unexpected token: 'in'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = () => {} + 1 1`] = `
+"SyntaxError [1:13-1:14]: Unexpected token: '+'
+> 1 | x = () => {} + 1
+    |              ^ Unexpected token: '+'"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > x = ()+c=>{} 1`] = `
@@ -1846,6 +2048,14 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > x = (...a)-c=>{}; 1`
 "SyntaxError [1:10-1:11]: Expected '=>'
 > 1 | x = (...a)-c=>{};
     |           ^ Expected '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = (a => b++
+(c)) 1`] = `
+"SyntaxError [2:0-2:1]: Expected ')'
+  1 | x = (a => b++
+> 2 | (c))
+    | ^ Expected ')'"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > x = (a)?c:d=>{}=>{} 1`] = `
@@ -1914,6 +2124,76 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > x = (y = "foo\\003ba
     |          ^^^^^ Octal escape sequences are not allowed in strict mode"
 `;
 
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = [a => b++
+(c)] 1`] = `
+"SyntaxError [2:0-2:1]: Expected ']'
+  1 | x = [a => b++
+> 2 | (c)]
+    | ^ Expected ']'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = {k: a => b++
+(c)} 1`] = `
+"SyntaxError [2:0-2:1]: Expected '}'
+  1 | x = {k: a => b++
+> 2 | (c)}
+    | ^ Expected '}'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => {}
+* b 1`] = `
+"SyntaxError [2:0-2:1]: Unexpected token: '*'
+  1 | x = a => {}
+> 2 | * b
+    | ^ Unexpected token: '*'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++
+.c 1`] = `
+"SyntaxError [2:0-2:1]: Unexpected token: '.'
+  1 | x = a => b++
+> 2 | .c
+    | ^ Unexpected token: '.'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++
+?.c 1`] = `
+"SyntaxError [2:0-2:2]: Unexpected token: '?.'
+  1 | x = a => b++
+> 2 | ?.c
+    | ^^ Unexpected token: '?.'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++(c) 1`] = `
+"SyntaxError [1:12-1:13]: Unexpected token: '('
+> 1 | x = a => b++(c)
+    |             ^ Unexpected token: '('"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++.c 1`] = `
+"SyntaxError [1:12-1:13]: Unexpected token: '.'
+> 1 | x = a => b++.c
+    |             ^ Unexpected token: '.'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++?.c 1`] = `
+"SyntaxError [1:12-1:14]: Unexpected token: '?.'
+> 1 | x = a => b++?.c
+    |             ^^ Unexpected token: '?.'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++[c] 1`] = `
+"SyntaxError [1:12-1:13]: Unexpected token: '['
+> 1 | x = a => b++[c]
+    |             ^ Unexpected token: '['"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x = a => b++\`t\` 1`] = `
+"SyntaxError [1:12-1:15]: Unexpected token: 'template tail'
+> 1 | x = a => b++\`t\`
+    |             ^^^ Unexpected token: 'template tail'"
+`;
+
 exports[`Expressions - Arrow > Expressions - Array (fail) > x = a\`c\`=>{} 1`] = `
 "SyntaxError [1:8-1:10]: Unexpected token: '=>'
 > 1 | x = a\`c\`=>{}
@@ -1930,6 +2210,24 @@ exports[`Expressions - Arrow > Expressions - Array (fail) > x = ac++=>{}; 1`] = 
 "SyntaxError [1:8-1:10]: Unexpected token: '=>'
 > 1 | x = ac++=>{};
     |         ^^ Unexpected token: '=>'"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x => {}?.a 1`] = `
+"SyntaxError [1:7-1:9]: Block body arrows can not be immediately accessed without a group
+> 1 | x => {}?.a
+    |        ^^ Block body arrows can not be immediately accessed without a group"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x => {}\`a\${1}\` 1`] = `
+"SyntaxError [1:7-1:11]: Block body arrows can not be immediately accessed without a group
+> 1 | x => {}\`a\${1}\`
+    |        ^^^^ Block body arrows can not be immediately accessed without a group"
+`;
+
+exports[`Expressions - Arrow > Expressions - Array (fail) > x => await x; 1`] = `
+"SyntaxError [1:5-1:10]: Await is only valid in async functions
+> 1 | x => await x;
+    |      ^^^^^ Await is only valid in async functions"
 `;
 
 exports[`Expressions - Arrow > Expressions - Array (fail) > yield x => zoo 1`] = `
@@ -2458,19 +2756,21 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > () => {}
   "body": [
     {
       "expression": {
-        "left": {
-          "async": false,
-          "body": {
-            "body": [],
-            "type": "BlockStatement",
-          },
-          "expression": false,
-          "generator": false,
-          "params": [],
-          "type": "ArrowFunctionExpression",
+        "async": false,
+        "body": {
+          "body": [],
+          "type": "BlockStatement",
         },
-        "operator": "+",
-        "right": {
+        "expression": false,
+        "generator": false,
+        "params": [],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
           "async": false,
           "body": {
             "body": [],
@@ -2481,7 +2781,9 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > () => {}
           "params": [],
           "type": "FunctionExpression",
         },
-        "type": "BinaryExpression",
+        "operator": "+",
+        "prefix": true,
+        "type": "UnaryExpression",
       },
       "type": "ExpressionStatement",
     },
@@ -2622,6 +2924,42 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > () => bar 1`] = `
 `;
 
 exports[`Expressions - Arrow > Expressions - Arrow (pass) > ()=>{}
+++x 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "body": [],
+          "type": "BlockStatement",
+        },
+        "expression": false,
+        "generator": false,
+        "params": [],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "++",
+        "prefix": true,
+        "type": "UpdateExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > ()=>{}
 [a]=b 1`] = `
 {
   "body": [
@@ -2656,6 +2994,78 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > ()=>{}
           "type": "Identifier",
         },
         "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > ()=>{}
+--x 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "body": [],
+          "type": "BlockStatement",
+        },
+        "expression": false,
+        "generator": false,
+        "params": [],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "--",
+        "prefix": true,
+        "type": "UpdateExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > ()=>{} /*
+*/ ++x 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "body": [],
+          "type": "BlockStatement",
+        },
+        "expression": false,
+        "generator": false,
+        "params": [],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "++",
+        "prefix": true,
+        "type": "UpdateExpression",
       },
       "type": "ExpressionStatement",
     },
@@ -3462,6 +3872,82 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > ([x] = []) => {}; 1`
           },
         ],
         "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > ({ m(arguments, a = async b => { "use strict"; }) {} }) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "properties": [
+          {
+            "computed": false,
+            "key": {
+              "name": "m",
+              "type": "Identifier",
+            },
+            "kind": "init",
+            "method": true,
+            "shorthand": false,
+            "type": "Property",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [
+                {
+                  "name": "arguments",
+                  "type": "Identifier",
+                },
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "async": true,
+                    "body": {
+                      "body": [
+                        {
+                          "directive": "use strict",
+                          "expression": {
+                            "type": "Literal",
+                            "value": "use strict",
+                          },
+                          "type": "ExpressionStatement",
+                        },
+                      ],
+                      "type": "BlockStatement",
+                    },
+                    "expression": false,
+                    "generator": false,
+                    "params": [
+                      {
+                        "name": "b",
+                        "type": "Identifier",
+                      },
+                    ],
+                    "type": "ArrowFunctionExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "type": "ObjectExpression",
       },
       "type": "ExpressionStatement",
     },
@@ -5946,6 +6432,54 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > (a, b, (c, d) => 0) 
 }
 `;
 
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > (async() = 1, async(b)) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "expressions": [
+          {
+            "left": {
+              "arguments": [],
+              "callee": {
+                "name": "async",
+                "type": "Identifier",
+              },
+              "optional": false,
+              "type": "CallExpression",
+            },
+            "operator": "=",
+            "right": {
+              "type": "Literal",
+              "value": 1,
+            },
+            "type": "AssignmentExpression",
+          },
+          {
+            "arguments": [
+              {
+                "name": "b",
+                "type": "Identifier",
+              },
+            ],
+            "callee": {
+              "name": "async",
+              "type": "Identifier",
+            },
+            "optional": false,
+            "type": "CallExpression",
+          },
+        ],
+        "type": "SequenceExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Expressions - Arrow > Expressions - Arrow (pass) > (eval = 10) => 42 1`] = `
 {
   "body": [
@@ -8226,6 +8760,61 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > async (eval) => "use
 }
 `;
 
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > async (eval, a = function() { "use strict"; }) => a 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": true,
+        "body": {
+          "name": "a",
+          "type": "Identifier",
+        },
+        "expression": true,
+        "generator": false,
+        "params": [
+          {
+            "name": "eval",
+            "type": "Identifier",
+          },
+          {
+            "left": {
+              "name": "a",
+              "type": "Identifier",
+            },
+            "right": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "directive": "use strict",
+                    "expression": {
+                      "type": "Literal",
+                      "value": "use strict",
+                    },
+                    "type": "ExpressionStatement",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+            "type": "AssignmentPattern",
+          },
+        ],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Expressions - Arrow > Expressions - Arrow (pass) > async let => {} 1`] = `
 {
   "body": [
@@ -9423,6 +10012,50 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > for ( f => ( "key" i
 }
 `;
 
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > let => () => { "use strict"; } 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "async": false,
+          "body": {
+            "body": [
+              {
+                "directive": "use strict",
+                "expression": {
+                  "type": "Literal",
+                  "value": "use strict",
+                },
+                "type": "ExpressionStatement",
+              },
+            ],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [],
+          "type": "ArrowFunctionExpression",
+        },
+        "expression": true,
+        "generator": false,
+        "params": [
+          {
+            "name": "let",
+            "type": "Identifier",
+          },
+        ],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Expressions - Arrow > Expressions - Arrow (pass) > let => {} 1`] = `
 {
   "body": [
@@ -9963,6 +10596,734 @@ exports[`Expressions - Arrow > Expressions - Arrow (pass) > var x = foo => x => 
       ],
       "kind": "var",
       "type": "VariableDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = () => {}
++1 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "body": [],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "type": "Literal",
+          "value": 1,
+        },
+        "operator": "+",
+        "prefix": true,
+        "type": "UnaryExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = () => {}
+\`t\${b}c\` 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "body": [],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "expressions": [
+          {
+            "name": "b",
+            "type": "Identifier",
+          },
+        ],
+        "quasis": [
+          {
+            "tail": false,
+            "type": "TemplateElement",
+            "value": {
+              "cooked": "t",
+              "raw": "t",
+            },
+          },
+          {
+            "tail": true,
+            "type": "TemplateElement",
+            "value": {
+              "cooked": "c",
+              "raw": "c",
+            },
+          },
+        ],
+        "type": "TemplateLiteral",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = () => {}
+\`t\` 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "body": [],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "expressions": [],
+        "quasis": [
+          {
+            "tail": true,
+            "type": "TemplateElement",
+            "value": {
+              "cooked": "t",
+              "raw": "t",
+            },
+          },
+        ],
+        "type": "TemplateLiteral",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b => {}
+(c) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "async": false,
+            "body": {
+              "body": [],
+              "type": "BlockStatement",
+            },
+            "expression": false,
+            "generator": false,
+            "params": [
+              {
+                "name": "b",
+                "type": "Identifier",
+              },
+            ],
+            "type": "ArrowFunctionExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "name": "c",
+        "type": "Identifier",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b => {}
++1 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "async": false,
+            "body": {
+              "body": [],
+              "type": "BlockStatement",
+            },
+            "expression": false,
+            "generator": false,
+            "params": [
+              {
+                "name": "b",
+                "type": "Identifier",
+              },
+            ],
+            "type": "ArrowFunctionExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "type": "Literal",
+          "value": 1,
+        },
+        "operator": "+",
+        "prefix": true,
+        "type": "UnaryExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b => {}
+[0] 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "async": false,
+            "body": {
+              "body": [],
+              "type": "BlockStatement",
+            },
+            "expression": false,
+            "generator": false,
+            "params": [
+              {
+                "name": "b",
+                "type": "Identifier",
+              },
+            ],
+            "type": "ArrowFunctionExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "elements": [
+          {
+            "type": "Literal",
+            "value": 0,
+          },
+        ],
+        "type": "ArrayExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b => c++
+(d) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "async": false,
+            "body": {
+              "argument": {
+                "name": "c",
+                "type": "Identifier",
+              },
+              "operator": "++",
+              "prefix": false,
+              "type": "UpdateExpression",
+            },
+            "expression": true,
+            "generator": false,
+            "params": [
+              {
+                "name": "b",
+                "type": "Identifier",
+              },
+            ],
+            "type": "ArrowFunctionExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "name": "d",
+        "type": "Identifier",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b++
+(c) => d 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "argument": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "operator": "++",
+            "prefix": false,
+            "type": "UpdateExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "name": "d",
+          "type": "Identifier",
+        },
+        "expression": true,
+        "generator": false,
+        "params": [
+          {
+            "name": "c",
+            "type": "Identifier",
+          },
+        ],
+        "type": "ArrowFunctionExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b++
+(c) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "argument": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "operator": "++",
+            "prefix": false,
+            "type": "UpdateExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "name": "c",
+        "type": "Identifier",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b++
+[c] 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "argument": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "operator": "++",
+            "prefix": false,
+            "type": "UpdateExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "elements": [
+          {
+            "name": "c",
+            "type": "Identifier",
+          },
+        ],
+        "type": "ArrayExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b--
+(c) 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "argument": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "operator": "--",
+            "prefix": false,
+            "type": "UpdateExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "name": "c",
+        "type": "Identifier",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = a => b--
+\`t\${c}u\` 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": false,
+          "body": {
+            "argument": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "operator": "--",
+            "prefix": false,
+            "type": "UpdateExpression",
+          },
+          "expression": true,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "expressions": [
+          {
+            "name": "c",
+            "type": "Identifier",
+          },
+        ],
+        "quasis": [
+          {
+            "tail": false,
+            "type": "TemplateElement",
+            "value": {
+              "cooked": "t",
+              "raw": "t",
+            },
+          },
+          {
+            "tail": true,
+            "type": "TemplateElement",
+            "value": {
+              "cooked": "u",
+              "raw": "u",
+            },
+          },
+        ],
+        "type": "TemplateLiteral",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Arrow > Expressions - Arrow (pass) > x = async a => {}
+++b; 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": true,
+          "body": {
+            "body": [],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [
+            {
+              "name": "a",
+              "type": "Identifier",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+    {
+      "expression": {
+        "argument": {
+          "name": "b",
+          "type": "Identifier",
+        },
+        "operator": "++",
+        "prefix": true,
+        "type": "UpdateExpression",
+      },
+      "type": "ExpressionStatement",
     },
   ],
   "sourceType": "script",

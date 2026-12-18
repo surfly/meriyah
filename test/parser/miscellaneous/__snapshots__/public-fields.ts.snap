@@ -6,6 +6,12 @@ exports[`Public fields > Public fields (fail) > (async () => class { x = await 1
     |                          ^^^^^ Await is only valid in async functions"
 `;
 
+exports[`Public fields > Public fields (fail) > (class { async x }) 1`] = `
+"SyntaxError [1:17-1:18]: Unexpected token: '}'
+> 1 | (class { async x })
+    |                  ^ Unexpected token: '}'"
+`;
+
 exports[`Public fields > Public fields (fail) > async () => class { x = await 1 }; 1`] = `
 "SyntaxError [1:24-1:29]: Await is only valid in async functions
 > 1 | async () => class { x = await 1 };
@@ -102,10 +108,188 @@ exports[`Public fields > Public fields (fail) > class C { #m = function() { retu
     |                                                                                                ^ Private fields can't be accessed on super"
 `;
 
+exports[`Public fields > Public fields (fail) > class C { 'constructor'
+ x } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a field called constructor
+  1 | class C { 'constructor'
+> 2 |  x }
+    |  ^ Classes may not have a field called constructor"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { = 1 } 1`] = `
+"SyntaxError [1:10-1:11]: Unexpected token: '='
+> 1 | class C { = 1 }
+    |           ^ Unexpected token: '='"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async "x" = 1 } 1`] = `
+"SyntaxError [1:20-1:21]: Unexpected token: '='
+> 1 | class C { async "x" = 1 }
+    |                     ^ Unexpected token: '='"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async #x } 1`] = `
+"SyntaxError [1:19-1:20]: Unexpected token: '}'
+> 1 | class C { async #x }
+    |                    ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async [x] } 1`] = `
+"SyntaxError [1:20-1:21]: Unexpected token: '}'
+> 1 | class C { async [x] }
+    |                     ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async 1 } 1`] = `
+"SyntaxError [1:18-1:19]: Unexpected token: '}'
+> 1 | class C { async 1 }
+    |                   ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async get } 1`] = `
+"SyntaxError [1:20-1:21]: Unexpected token: '}'
+> 1 | class C { async get }
+    |                     ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async x
+ m() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Unexpected token: 'identifier'
+  1 | class C { async x
+> 2 |  m() {} }
+    |  ^ Unexpected token: 'identifier'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async x = 1 } 1`] = `
+"SyntaxError [1:18-1:19]: Unexpected token: '='
+> 1 | class C { async x = 1 }
+    |                   ^ Unexpected token: '='"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async x } 1`] = `
+"SyntaxError [1:18-1:19]: Unexpected token: '}'
+> 1 | class C { async x }
+    |                   ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { async x; } 1`] = `
+"SyntaxError [1:17-1:18]: Unexpected token: ';'
+> 1 | class C { async x; }
+    |                  ^ Unexpected token: ';'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { constructor
+ *x() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a field called constructor
+  1 | class C { constructor
+> 2 |  *x() {} }
+    |  ^ Classes may not have a field called constructor"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { constructor
+ [x]() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a field called constructor
+  1 | class C { constructor
+> 2 |  [x]() {} }
+    |  ^ Classes may not have a field called constructor"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { constructor
+ x() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a field called constructor
+  1 | class C { constructor
+> 2 |  x() {} }
+    |  ^ Classes may not have a field called constructor"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static 'prototype'
+ x } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a static property named 'prototype'
+  1 | class C { static 'prototype'
+> 2 |  x }
+    |  ^ Classes may not have a static property named 'prototype'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static { ({ arguments }); } } 1`] = `
+"SyntaxError [1:22-1:31]: A class field initializer or static block may not contain arguments
+> 1 | class C { static { ({ arguments }); } }
+    |                       ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static { a ? arguments : 1; } } 1`] = `
+"SyntaxError [1:23-1:32]: A class field initializer or static block may not contain arguments
+> 1 | class C { static { a ? arguments : 1; } }
+    |                        ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static { arguments
+ x } } 1`] = `
+"SyntaxError [1:19-1:28]: A class field initializer or static block may not contain arguments
+> 1 | class C { static { arguments
+    |                    ^^^^^^^^^ A class field initializer or static block may not contain arguments
+  2 |  x } }"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static { arguments: arguments; } } 1`] = `
+"SyntaxError [1:30-1:39]: A class field initializer or static block may not contain arguments
+> 1 | class C { static { arguments: arguments; } }
+    |                               ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static { switch (a) { case arguments: } } } 1`] = `
+"SyntaxError [1:37-1:46]: A class field initializer or static block may not contain arguments
+> 1 | class C { static { switch (a) { case arguments: } } }
+    |                                      ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static async x } 1`] = `
+"SyntaxError [1:25-1:26]: Unexpected token: '}'
+> 1 | class C { static async x }
+    |                          ^ Unexpected token: '}'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static constructor
+ [x]() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a field called constructor
+  1 | class C { static constructor
+> 2 |  [x]() {} }
+    |  ^ Classes may not have a field called constructor"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static prototype
+ [x]() {} } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a static property named 'prototype'
+  1 | class C { static prototype
+> 2 |  [x]() {} }
+    |  ^ Classes may not have a static property named 'prototype'"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { static prototype
+ x } 1`] = `
+"SyntaxError [2:1-2:2]: Classes may not have a static property named 'prototype'
+  1 | class C { static prototype
+> 2 |  x }
+    |  ^ Classes may not have a static property named 'prototype'"
+`;
+
 exports[`Public fields > Public fields (fail) > class C { static x = await 1 } 1`] = `
 "SyntaxError [1:21-1:26]: Await is only valid in async functions
 > 1 | class C { static x = await 1 }
     |                      ^^^^^ Await is only valid in async functions"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { x = () => ({ arguments }); } 1`] = `
+"SyntaxError [1:23-1:32]: A class field initializer or static block may not contain arguments
+> 1 | class C { x = () => ({ arguments }); }
+    |                        ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { x = () => arguments
+ y } 1`] = `
+"SyntaxError [1:20-1:29]: A class field initializer or static block may not contain arguments
+> 1 | class C { x = () => arguments
+    |                     ^^^^^^^^^ A class field initializer or static block may not contain arguments
+  2 |  y }"
 `;
 
 exports[`Public fields > Public fields (fail) > class C { x = () => await 1 } 1`] = `
@@ -120,6 +304,20 @@ exports[`Public fields > Public fields (fail) > class C { x = (await 1) } 1`] = 
     |                ^^^^^ Await is only valid in async functions"
 `;
 
+exports[`Public fields > Public fields (fail) > class C { x = { arguments }; } 1`] = `
+"SyntaxError [1:16-1:25]: A class field initializer or static block may not contain arguments
+> 1 | class C { x = { arguments }; }
+    |                 ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > class C { x = argument\\u0073
+ y } 1`] = `
+"SyntaxError [1:14-1:28]: A class field initializer or static block may not contain arguments
+> 1 | class C { x = argument\\u0073
+    |               ^^^^^^^^^^^^^^ A class field initializer or static block may not contain arguments
+  2 |  y }"
+`;
+
 exports[`Public fields > Public fields (fail) > class C { x = await 1 } 1`] = `
 "SyntaxError [1:14-1:19]: Await is only valid in async functions
 > 1 | class C { x = await 1 }
@@ -132,10 +330,40 @@ exports[`Public fields > Public fields (fail) > class C { x = class { y = await 
     |                           ^^^^^ Await is only valid in async functions"
 `;
 
+exports[`Public fields > Public fields (fail) > class C { x; = 1 } 1`] = `
+"SyntaxError [1:13-1:14]: Unexpected token: '='
+> 1 | class C { x; = 1 }
+    |              ^ Unexpected token: '='"
+`;
+
+exports[`Public fields > Public fields (fail) > function f() { class C { static { () => arguments; } } } 1`] = `
+"SyntaxError [1:40-1:49]: A class field initializer or static block may not contain arguments
+> 1 | function f() { class C { static { () => arguments; } } }
+    |                                         ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > function f() { class C { static { arguments; } } } 1`] = `
+"SyntaxError [1:34-1:43]: A class field initializer or static block may not contain arguments
+> 1 | function f() { class C { static { arguments; } } }
+    |                                   ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > function f() { class C { x = () => arguments; } } 1`] = `
+"SyntaxError [1:35-1:44]: A class field initializer or static block may not contain arguments
+> 1 | function f() { class C { x = () => arguments; } }
+    |                                    ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
+exports[`Public fields > Public fields (fail) > function f() { class C { x = { arguments }; } } 1`] = `
+"SyntaxError [1:31-1:40]: A class field initializer or static block may not contain arguments
+> 1 | function f() { class C { x = { arguments }; } }
+    |                                ^^^^^^^^^ A class field initializer or static block may not contain arguments"
+`;
+
 exports[`Public fields > Public fields (fail) > var C = class { x = () => arguments); } 1`] = `
-"SyntaxError [1:35-1:36]: A class field initializer or static block may not contain arguments
+"SyntaxError [1:26-1:35]: A class field initializer or static block may not contain arguments
 > 1 | var C = class { x = () => arguments); }
-    |                                    ^ A class field initializer or static block may not contain arguments"
+    |                           ^^^^^^^^^ A class field initializer or static block may not contain arguments"
 `;
 
 exports[`Public fields > Public fields (fail) > var C = class { x = () => eval); } 1`] = `
@@ -1573,6 +1801,416 @@ exports[`Public fields > Public fields (pass) > class C { [await 1] = 1 } 1`] = 
 }
 `;
 
+exports[`Public fields > Public fields (pass) > class C { async
+ x } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "async",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static { argument\\u0073: ; } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "body": [
+              {
+                "body": {
+                  "type": "EmptyStatement",
+                },
+                "label": {
+                  "name": "arguments",
+                  "type": "Identifier",
+                },
+                "type": "LabeledStatement",
+              },
+            ],
+            "type": "StaticBlock",
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static { arguments: ; } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "body": [
+              {
+                "body": {
+                  "type": "EmptyStatement",
+                },
+                "label": {
+                  "name": "arguments",
+                  "type": "Identifier",
+                },
+                "type": "LabeledStatement",
+              },
+            ],
+            "type": "StaticBlock",
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static { arguments: for (;;) break arguments; } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "body": [
+              {
+                "body": {
+                  "body": {
+                    "label": {
+                      "name": "arguments",
+                      "type": "Identifier",
+                    },
+                    "type": "BreakStatement",
+                  },
+                  "init": null,
+                  "test": null,
+                  "type": "ForStatement",
+                  "update": null,
+                },
+                "label": {
+                  "name": "arguments",
+                  "type": "Identifier",
+                },
+                "type": "LabeledStatement",
+              },
+            ],
+            "type": "StaticBlock",
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static { x
+ arguments: 1 } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "body": [
+              {
+                "expression": {
+                  "name": "x",
+                  "type": "Identifier",
+                },
+                "type": "ExpressionStatement",
+              },
+              {
+                "body": {
+                  "expression": {
+                    "type": "Literal",
+                    "value": 1,
+                  },
+                  "type": "ExpressionStatement",
+                },
+                "label": {
+                  "name": "arguments",
+                  "type": "Identifier",
+                },
+                "type": "LabeledStatement",
+              },
+            ],
+            "type": "StaticBlock",
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static { x: arguments: for (;;) continue arguments; } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "body": [
+              {
+                "body": {
+                  "body": {
+                    "body": {
+                      "label": {
+                        "name": "arguments",
+                        "type": "Identifier",
+                      },
+                      "type": "ContinueStatement",
+                    },
+                    "init": null,
+                    "test": null,
+                    "type": "ForStatement",
+                    "update": null,
+                  },
+                  "label": {
+                    "name": "arguments",
+                    "type": "Identifier",
+                  },
+                  "type": "LabeledStatement",
+                },
+                "label": {
+                  "name": "x",
+                  "type": "Identifier",
+                },
+                "type": "LabeledStatement",
+              },
+            ],
+            "type": "StaticBlock",
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static async
+ x = 1 } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "async",
+              "type": "Identifier",
+            },
+            "static": true,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": {
+              "type": "Literal",
+              "value": 1,
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static x
+ 'prototype' } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": true,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "key": {
+              "type": "Literal",
+              "value": "prototype",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { static x
+ prototype() {} } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": true,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "prototype",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Public fields > Public fields (pass) > class C { static x } 1`] = `
 {
   "body": [
@@ -1701,6 +2339,123 @@ exports[`Public fields > Public fields (pass) > class C { static x } 1`] = `
 }
 `;
 
+exports[`Public fields > Public fields (pass) > class C { x
+ constructor() {} } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "constructor",
+              "type": "Identifier",
+            },
+            "kind": "constructor",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { x = () => { arguments: for (;;) continue arguments; }; } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "body": {
+                      "body": {
+                        "label": {
+                          "name": "arguments",
+                          "type": "Identifier",
+                        },
+                        "type": "ContinueStatement",
+                      },
+                      "init": null,
+                      "test": null,
+                      "type": "ForStatement",
+                      "update": null,
+                    },
+                    "label": {
+                      "name": "arguments",
+                      "type": "Identifier",
+                    },
+                    "type": "LabeledStatement",
+                  },
+                ],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [],
+              "type": "ArrowFunctionExpression",
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Public fields > Public fields (pass) > class C { x = 1 }; await 1; 1`] = `
 {
   "body": [
@@ -1790,6 +2545,155 @@ exports[`Public fields > Public fields (pass) > class C { x = async () => await 
     },
   ],
   "sourceType": "module",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { x = y
+ 'arguments' } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": {
+              "name": "y",
+              "type": "Identifier",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "type": "Literal",
+              "value": "arguments",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { x = y
+ arguments } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": {
+              "name": "y",
+              "type": "Identifier",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "arguments",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Public fields > Public fields (pass) > class C { x = y
+ arguments() {} } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "key": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": {
+              "name": "y",
+              "type": "Identifier",
+            },
+          },
+          {
+            "computed": false,
+            "key": {
+              "name": "arguments",
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "generator": false,
+              "id": null,
+              "params": [],
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "type": "ClassBody",
+      },
+      "id": {
+        "name": "C",
+        "type": "Identifier",
+      },
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "sourceType": "script",
   "type": "Program",
 }
 `;

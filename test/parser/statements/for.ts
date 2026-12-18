@@ -1,6 +1,7 @@
 import * as t from 'node:assert/strict';
 import { outdent } from 'outdent';
 import { describe, it } from 'vitest';
+import { Features } from '../../../src/features.ts';
 import { parseSource } from '../../../src/parser.ts';
 import { fail, pass } from '../../test-utils.ts';
 
@@ -520,10 +521,17 @@ describe('Statements - For', () => {
   }
 
   fail('Statements - For (pass)', [
+    // A binary operator can not continue the arrow initializer in the for head
+    // after a line break, and it can not start a statement there either.
+    'for (var a = () => {}\n+1;;);',
     'for ([{__proto__: 1, __proto__: 2}];;);',
     'for ({__proto__: 1, __proto__: 2};;);',
     { code: 'for ({x=y} ;;) b;', options: { impliedStrict: true } },
     'for({a=0};;);',
+    'for ({a=1}.x = 1;;);',
+    'for ({a=1}[k] = 1;;);',
+    'for ([{a=1}][0] = 1;;);',
+    { code: 'for ({a=1}() = 1;;);', options: { webcompat: true } },
     { code: 'for (let=10;;);', options: { impliedStrict: true } },
     'for (const a;;);',
     'for (const a,b,c;;);',
@@ -547,6 +555,27 @@ describe('Statements - For', () => {
     'for (var [,] = x);',
     'for (var [] = x);',
     'for (x=>x in y;;);',
+    'for (a, b in c;;);',
+    'for (a,b in c ;;) break',
+    'for (a, b, c in d;;);',
+    'for (x = (y) => b in c;;);',
+    'for (() => b in c;;);',
+    'for ((x, y) => b in c;;);',
+    'for (async () => b in c;;);',
+    'for (async (x) => b in c;;);',
+    'for (let x = (a) => c in d;;);',
+    'for (var x = async (a) => c in d;;);',
+    'for (x = () => () => b in c;;);',
+    'for (x ? y : (z) => b in c;;);',
+    'for (a, () => b in c;;);',
+    'for ((x) => b, c in d;;);',
+    'function* g() { for (a, yield b in c;;); }',
+    'async function f() { for (async () => await b in c;;); }',
+    'for (q = [x] = b in c;;);',
+    'for (q = {x} = b in c;;);',
+    'for (a, [x] = b in c;;);',
+    'for (() => [x] = b in c;;);',
+    'for (var q = [x] = b in c;;);',
     'for ({}.bar = x in obj);',
     { code: 'for (yield;;);', options: { impliedStrict: true } },
     { code: 'function *f(){   for (yield x in y;;);', options: { impliedStrict: true } },
@@ -809,11 +838,41 @@ describe('Statements - For', () => {
     'for (((x)=>{}) in y);',
     'for ((x)=>{} in y);',
     'for (x=>{}.x in y);',
+    'for ({y} += 1;;);',
+    'for ([a] &&= 1;;);',
+    'for ({y} ||= 1;;);',
+    'for ([a] ??= 1;;);',
+    'for ([b, c] **= 1;;);',
+    'for ({} >>>= 1;;);',
+    'for ({a: {b}} -= 1;;);',
+    'for ([[a]] *= 1, b;;);',
+    { code: 'for ({a: b} &&= 1;;);', options: { webcompat: true } },
+    { code: 'for ([...a] |= 1;;);', options: { webcompat: true } },
   ]);
 
   pass('Statements - For (pass)', [
     'for (let [,] = x;;);',
     'for(()=>{a in b};;);',
+    'for (x = (y) => (b in c);;);',
+    'for (x = [b in c], y = {a: b in c};;);',
+    'for (x = (y = b in c) => d;;);',
+    'for (async (x = b in c) => d;;);',
+    'for (a, (b in c);;);',
+    'for (x = () => { b in c }; (y) => b in c; (z) => b in c);',
+    'for (x of (y) => b in c);',
+    'for (x = `${(y) => b in c}`;;);',
+    'for (x = async () => { b in c }; async (y) => b in c; async () => b in c);',
+    'for (import(b in c);;);',
+    'for (x = import((y) => b in c);;);',
+    'for (x = [[y] = b in c];;);',
+    'for (x = [{y} = b in c];;);',
+    { code: 'for (x = <a b={(y) => b in c}>{b in c}</a>;;);', options: { jsx: true } },
+    { code: 'for (x = <a {...(y) => b in c} />;;);', options: { jsx: true } },
+    { code: 'for (<a>{a in b}</a>;;);', options: { jsx: true } },
+    { code: 'for (<a b={a in b} />;;);', options: { jsx: true } },
+    { code: 'for (<a {...a in b} />;;);', options: { jsx: true } },
+    { code: 'for (<a>{...a in b}</a>;;);', options: { jsx: true } },
+    { code: 'for (x = @d((y) => b in c) class {};;);', options: { features: Features.Decorators } },
     outdent`
       let = 4;
       for ( [let][0]; ; )
@@ -936,5 +995,7 @@ describe('Statements - For', () => {
 
     'for (a in b);',
     { code: 'for(\na=1,\nb=2;;);', options: { loc: true, ranges: true } },
+    'for ({y}.z += 1;;);',
+    'for ([a][0] &&= 1;;);',
   ]);
 });

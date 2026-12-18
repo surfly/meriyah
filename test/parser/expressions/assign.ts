@@ -5,6 +5,21 @@ import { fail, pass } from '../../test-utils.ts';
 
 describe('Expressions - Assign', () => {
   fail('Expressions - Assign (fail)', [
+    'x + y = 1',
+    '[a, b + c] = d',
+    '[[a + b].c, (d, e)] = f',
+    '[x] = [a + 1], [(b, c)] = d',
+    '({ a: [b + c] } = d)',
+    '({ a: b, c: d() } = e)',
+    '[...a, b] = c',
+    '[...[a + b]] = c',
+    'a || b && c = 1',
+    '(a + b) = 1',
+    'x = function() {} = 1',
+    '() => {} = 1',
+    'async () => {} = 1',
+    'a +\nb = 1',
+    'function* g() { void yield; }',
     'a = b + c = d',
     '(({a})=0);',
     '(([a])=0);',
@@ -71,6 +86,8 @@ describe('Expressions - Assign', () => {
   }
 
   pass('Expressions - Assign (pass)', [
+    '[[a()].b, {c: d()}.e] = f',
+    '({a: [b()].c, d: {}.e} = f)',
     'a *= b',
     'a /= b',
     'a %= b',
@@ -92,5 +109,10 @@ describe('Expressions - Assign', () => {
     'a ||= b',
     'a &&= b',
     { code: 'a ??= b', options: { ranges: true, loc: true } },
+    '[(a) = 1] = c',
+    '({a: (b) = 1, "c": d.e = 2, [f]: [g].h = 3} = i)',
+    'async ([(a) = 1], {a: (b) = 1})',
+    '[`t`.x, "s".y = 1, /r/.z] = c',
+    'async ([`t`.x])',
   ]);
 });

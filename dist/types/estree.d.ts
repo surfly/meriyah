@@ -286,7 +286,7 @@ export interface JSXNamespacedName extends _Node {
     namespace: JSXIdentifier;
     name: JSXIdentifier;
 }
-export type JSXAttributeValue = JSXIdentifier | Literal | JSXElement | JSXFragment | JSXExpressionContainer | JSXSpreadChild | null;
+export type JSXAttributeValue = JSXIdentifier | Literal | JSXElement | JSXFragment | JSXExpressionContainer | null;
 export interface JSXAttribute extends _Node {
     type: 'JSXAttribute';
     name: JSXNamespacedName | JSXIdentifier;

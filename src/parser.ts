@@ -37,7 +37,7 @@ import { type InternalOptions } from './options.ts';
 import { Parser } from './parser/parser.ts';
 import { type PrivateScope } from './parser/private-scope.ts';
 import { createArrowHeadParsingScope, type Scope, ScopeKind } from './parser/scope.ts';
-import { KeywordDescTable, Token } from './token.ts';
+import { descKeywordTable, KeywordDescTable, Token } from './token.ts';
 
 /**
  * Consumes a sequence of tokens and produces an syntax tree
@@ -120,7 +120,10 @@ function parseStatementList(parser: Parser, context: Context, scope: Scope | und
         throw new ParseError(parser.tokenStart, parser.currentLocation, Errors.StrictEightAndNine);
       }
     }
-    statements.push(parseDirective(parser, context, expr, token, tokenStart));
+    const statement = parseDirective(parser, context, expr, token, tokenStart);
+    statements.push(statement);
+    // The directive prologue ends at the first statement that isn't just a string literal
+    if (statement.expression !== expr) break;
   }
 
   while (parser.getToken() !== Token.EOF) {
@@ -157,9 +160,11 @@ function parseModuleItemList(
   while (parser.getToken() === Token.StringLiteral) {
     const { tokenStart } = parser;
     const token = parser.getToken();
-    statements.push(
-      parseDirective(parser, context, parseLiteral<ESTree.StringLiteral>(parser, context), token, tokenStart),
-    );
+    const expr = parseLiteral<ESTree.StringLiteral>(parser, context);
+    const statement = parseDirective(parser, context, expr, token, tokenStart);
+    statements.push(statement);
+    // The directive prologue ends at the first statement that isn't just a string literal
+    if (statement.expression !== expr) break;
   }
 
   while (parser.getToken() !== Token.EOF) {
@@ -279,7 +284,7 @@ function parseStatementListItem(
     case Token.ConstKeyword:
       return parseLexicalDeclaration(parser, context, scope, privateScope, BindingKind.Const);
     case Token.LetKeyword:
-      return parseLetIdentOrVarDeclarationStatement(parser, context, scope, privateScope, origin);
+      return parseLetIdentOrVarDeclarationStatement(parser, context, scope, privateScope, labels, origin);
     case Token.UsingKeyword:
       return parseUsingDeclarationOrExpressionStatement(parser, context, scope, privateScope, labels, origin);
     case Token.AwaitKeyword:
@@ -307,7 +312,7 @@ function parseStatementListItem(
     //   async [no LineTerminator here] AsyncArrowBindingIdentifier ...
     //   async [no LineTerminator here] ArrowFormalParameters ...
     case Token.AsyncKeyword:
-      return parseAsyncArrowOrAsyncFunctionDeclaration(parser, context, scope, privateScope, labels, 1, origin);
+      return parseAsyncArrowOrAsyncFunctionDeclaration(parser, context, scope, privateScope, labels, 1, 1, origin);
     default:
       return parseStatement(parser, context, scope, privateScope, labels, 1, origin);
   }
@@ -404,7 +409,16 @@ function parseStatement(
       // DebuggerStatement
       return parseDebuggerStatement(parser, context);
     case Token.AsyncKeyword:
-      return parseAsyncArrowOrAsyncFunctionDeclaration(parser, context, scope, privateScope, labels, 0, origin);
+      return parseAsyncArrowOrAsyncFunctionDeclaration(
+        parser,
+        context,
+        scope,
+        privateScope,
+        labels,
+        0,
+        allowFuncDecl,
+        origin,
+      );
     // Miscellaneous error cases arguably better caught here than elsewhere
     case Token.CatchKeyword:
       parser.report(Errors.CatchWithoutTry);
@@ -456,7 +470,7 @@ function parseExpressionOrLabelledStatement(
   // ExpressionStatement[Yield] :
   //   [lookahead not in {{, function, class, let [}] Expression[In, ?Yield] ;
 
-  const { tokenValue, tokenStart } = parser;
+  const { tokenValue, tokenStart, currentLocation } = parser;
   const token = parser.getToken();
 
   let expr: ESTree.Expression;
@@ -471,6 +485,17 @@ function parseExpressionOrLabelledStatement(
       // However, ASI may insert a line break before an identifier or a brace.
       if (parser.getToken() === Token.LeftBracket) parser.report(Errors.RestrictedLetProduction);
 
+      // `if (1) let = 1`: `let` is a plain identifier here
+      parser.assignable = AssignmentTargetKind.Simple;
+
+      // `if (1) let => 1`: `let` is the parameter of an arrow function
+      if (parser.getToken() === Token.Arrow) {
+        // `let => { 'use strict' }`: `let` is reserved in strict mode code
+        parser.flags |= Flags.HasStrictReserved;
+        parser.strictReservedRange ??= [tokenStart, currentLocation];
+        expr = parseArrowFromIdentifier(parser, context, privateScope, tokenValue, expr, 0, 1, 0, tokenStart);
+      }
+
       break;
 
     default:
@@ -484,7 +509,7 @@ function parseExpressionOrLabelledStatement(
         0,
         1,
         parser.tokenStart,
-        Origin.None,
+        Origin.Statement,
         1,
       );
   }
@@ -517,7 +542,12 @@ function finishExpressionOrLabelledStatement(
   tokenStart: Location,
   origin: Origin,
 ): ESTree.ExpressionStatement | ESTree.LabeledStatement {
-  if (token & Token.IsIdentifier && parser.getToken() === Token.Colon) {
+  if (
+    token & Token.IsIdentifier &&
+    // only an identifier can be a label: `a => b : c` starts with one, but is an arrow function
+    initialExpression.type === 'Identifier' &&
+    parser.getToken() === Token.Colon
+  ) {
     return parseLabelledStatement(
       parser,
       context,
@@ -751,7 +781,8 @@ function parseLabelledStatement(
  * @param scope Scope object
  * @param privateScope Private scope object
  * @param labels
- * @param allowFuncDecl Allow / disallow func statement
+ * @param allowAsyncFuncDecl Allow / disallow async func statement
+ * @param allowFuncDecl Allow / disallow func statement after an `async:` label
  * @param origin Origin of the statement
  */
 
@@ -761,6 +792,7 @@ function parseAsyncArrowOrAsyncFunctionDeclaration(
   scope: Scope | undefined,
   privateScope: PrivateScope | undefined,
   labels: ESTree.Labels,
+  allowAsyncFuncDecl: 0 | 1,
   allowFuncDecl: 0 | 1,
   origin: Origin,
 ): ESTree.ExpressionStatement | ESTree.LabeledStatement | ESTree.FunctionDeclaration {
@@ -796,7 +828,7 @@ function parseAsyncArrowOrAsyncFunctionDeclaration(
       tokenValue,
       expr,
       token,
-      1,
+      allowFuncDecl,
       start,
       origin,
     );
@@ -807,7 +839,7 @@ function parseAsyncArrowOrAsyncFunctionDeclaration(
   if (!asyncNewLine) {
     // async function ...
     if (parser.getToken() === Token.FunctionKeyword) {
-      if (!allowFuncDecl) parser.report(Errors.AsyncFunctionInSingleStatementContext);
+      if (!allowAsyncFuncDecl) parser.report(Errors.AsyncFunctionInSingleStatementContext);
 
       return parseFunctionDeclaration(
         parser,
@@ -870,9 +902,9 @@ function parseAsyncArrowOrAsyncFunctionDeclaration(
         0,
         start,
       );
+    } else {
+      parser.assignable = AssignmentTargetKind.Simple;
     }
-
-    parser.assignable = AssignmentTargetKind.Simple;
   }
 
   /** MemberExpression :
@@ -1278,7 +1310,7 @@ function parseContinueStatement(parser: Parser, context: Context, labels: ESTree
 
   const start = parser.tokenStart;
 
-  nextToken(parser, context);
+  nextToken(parser, context | Context.AllowRegExp);
   let label: ESTree.Identifier | undefined | null = null;
   if ((parser.flags & Flags.NewLine) === 0 && parser.getToken() & Token.IsIdentifier) {
     const { tokenValue } = parser;
@@ -1363,7 +1395,7 @@ function parseWithStatement(
   consume(parser, context | Context.AllowRegExp, Token.LeftParen);
   const object = parseExpressions(parser, context, privateScope, 0, 1, parser.tokenStart);
   consume(parser, context | Context.AllowRegExp, Token.RightParen);
-  const body = parseStatement(parser, context, scope, privateScope, labels, 0, Origin.BlockStatement);
+  const body = parseStatement(parser, context, scope, privateScope, { parent: labels }, 0, Origin.BlockStatement);
   return parser.finishNode<ESTree.WithStatement>(
     {
       type: 'WithStatement',
@@ -1556,10 +1588,18 @@ function parseStaticBlock(
   // ClassStaticBlockStatementList :
   //   StatementList[~Yield, +Await, ~Return]opt
 
-  scope = scope?.createChildScope();
+  // A static block is a var scope of its own, like a function body: `var` and
+  // top-level function declarations stay inside it
+  scope = scope ? parser.createScope(ScopeKind.FunctionRoot).createChildScope(ScopeKind.FunctionBody) : void 0;
 
   const ctorContext =
-    Context.SuperCall | Context.InReturnContext | Context.InYieldContext | Context.InSwitch | Context.InIteration;
+    Context.SuperCall |
+    Context.InReturnContext |
+    Context.InYieldContext |
+    Context.InSwitch |
+    Context.InIteration |
+    Context.InMethodOrFunction |
+    Context.InGlobal;
 
   context =
     ((context | ctorContext) ^ ctorContext) |
@@ -1568,7 +1608,15 @@ function parseStaticBlock(
     Context.InStaticBlock |
     Context.AllowNewTarget;
 
-  return parseBlock(parser, context, scope, privateScope, {}, start, 'StaticBlock');
+  const body: ESTree.Statement[] = [];
+
+  consume(parser, context | Context.AllowRegExp, Token.LeftBrace);
+  while (parser.getToken() !== Token.RightBrace) {
+    body.push(parseStatementListItem(parser, context, scope, privateScope, {}, Origin.TopLevel) as ESTree.Statement);
+  }
+  consume(parser, context | Context.AllowRegExp, Token.RightBrace);
+
+  return parser.finishNode<ESTree.StaticBlock>({ type: 'StaticBlock', body }, start);
 }
 
 /**
@@ -1602,7 +1650,9 @@ function parseDoWhileStatement(
   // The previous token is ) and the inserted semicolon would then be parsed as the terminating semicolon of a do-while statement (13.7.2).
   // This cannot be implemented in matchOrInsertSemicolon() because it doesn't know
   // this RightParen is the end of a do-while statement.
-  consumeOpt(parser, context | Context.AllowRegExp, Token.Semicolon);
+  if (!consumeOpt(parser, context | Context.AllowRegExp, Token.Semicolon)) {
+    parser.options.onInsertedSemicolon?.(parser.startIndex);
+  }
   return parser.finishNode<ESTree.DoWhileStatement>(
     {
       type: 'DoWhileStatement',
@@ -1622,6 +1672,7 @@ function parseDoWhileStatement(
  * @param parser  Parser object
  * @param context Context masks
  * @param scope Scope object
+ * @param labels Labels of the enclosing statements
  * @param origin Binding origin
  */
 function parseLetIdentOrVarDeclarationStatement(
@@ -1629,6 +1680,7 @@ function parseLetIdentOrVarDeclarationStatement(
   context: Context,
   scope: Scope | undefined,
   privateScope: PrivateScope | undefined,
+  labels: ESTree.Labels,
   origin: Origin,
 ): ESTree.VariableDeclaration | ESTree.LabeledStatement | ESTree.ExpressionStatement {
   const { tokenValue, tokenStart, currentLocation } = parser;
@@ -1685,11 +1737,11 @@ function parseLetIdentOrVarDeclarationStatement(
       context,
       scope,
       privateScope,
-      {},
+      labels,
       tokenValue,
       expr,
       token,
-      0,
+      1,
       tokenStart,
       origin,
     );
@@ -1711,6 +1763,9 @@ function parseLetIdentOrVarDeclarationStatement(
       scope = createArrowHeadParsingScope(parser, context, tokenValue, tokenStart, currentLocation);
 
     parser.flags = (parser.flags | Flags.NonSimpleParameterList) ^ Flags.NonSimpleParameterList;
+    // `let => { 'use strict' }`: `let` is reserved in strict mode code
+    parser.flags |= Flags.HasStrictReserved;
+    parser.strictReservedRange ??= [tokenStart, currentLocation];
 
     expr = parseArrowFunctionExpression(parser, context, scope, privateScope, [expr], /* isAsync */ 0, tokenStart);
   } else {
@@ -1796,7 +1851,11 @@ function nextTokenIsUsingOnSameLine(parser: Parser): boolean {
 }
 
 function isResourceBindingStart(token: Token): boolean {
-  return (token & Token.IsIdentifier) === Token.IsIdentifier && (token & Token.Reserved) !== Token.Reserved;
+  return (
+    // `static`, `implements`, ... are identifiers in sloppy mode; in strict mode the binding is rejected later
+    ((token & Token.IsIdentifier) === Token.IsIdentifier || (token & Token.FutureReserved) === Token.FutureReserved) &&
+    (token & Token.Reserved) !== Token.Reserved
+  );
 }
 
 function parseUsingDeclarationOrExpressionStatement(
@@ -2155,9 +2214,10 @@ function parseVariableDeclaration(
       }
     }
     // Normal const declarations, and const declarations in for(;;) heads, must be initialized.
+    // Only a for-in/of head can leave them out; elsewhere ASI reads `const x\nof` as `const x; of;`, an error.
   } else if (
     (kind & BindingKind.Const || (token & Token.IsPatternStart) > 0) &&
-    (parser.getToken() & Token.IsInOrOf) !== Token.IsInOrOf
+    ((origin & Origin.ForStatement) === 0 || (parser.getToken() & Token.IsInOrOf) !== Token.IsInOrOf)
   ) {
     parser.report(
       Errors.DeclarationMissingInitializer,
@@ -2199,6 +2259,11 @@ function parseForStatement(
   nextToken(parser, context);
 
   //TODO: here we need to create a way to attach a comment between for and t(init, test, update) block
+  // Class static blocks reserve `await` (Context.InAwaitContext) without allowing await expressions.
+  if (context & Context.InStaticBlock && parser.getToken() === Token.AwaitKeyword) {
+    parser.report(Errors.InvalidAwaitInStaticBlock);
+  }
+
   const forAwait =
     ((context & Context.InAwaitContext) > 0 || ((context & Context.Module) > 0 && (context & Context.InGlobal) > 0)) &&
     consumeOpt(parser, context, Token.AwaitKeyword);
@@ -2211,6 +2276,8 @@ function parseForStatement(
   let update: ESTree.Expression | null = null;
   let destructible = DestructuringKind.None;
   let init = null;
+  // The array or object literal at the start of `init`, if any
+  let pattern = null;
   let isVarDecl =
     parser.getToken() === Token.VarKeyword ||
     parser.getToken() === Token.LetKeyword ||
@@ -2487,7 +2554,7 @@ function parseForStatement(
     if (forAwait) parser.report(Errors.InvalidForAwait);
   } else if ((token & Token.IsPatternStart) === Token.IsPatternStart) {
     const patternStart = parser.tokenStart;
-    init =
+    pattern = init =
       token === Token.LeftBrace
         ? parseObjectLiteralOrPattern(
             parser,
@@ -2521,6 +2588,9 @@ function parseForStatement(
     parser.assignable =
       destructible & DestructuringKind.CannotDestruct ? AssignmentTargetKind.Invalid : AssignmentTargetKind.Simple;
 
+    // Read before the suffix, which can parse another literal, `for ({a = 1}[[{b = 2}] = c] of y)`
+    const { shorthandInitRange } = parser;
+
     init = parseMemberOrUpdateExpression(
       parser,
       context | Context.DisallowIn,
@@ -2530,14 +2600,32 @@ function parseForStatement(
       0,
       patternStart,
     );
+
+    // With a member, call, template or update suffix the literal can't be a pattern, so a shorthand initializer in it
+    // is an error, reported at the initializer, `for ({a = 1}.x of y)`
+    if (init !== pattern && destructible & DestructuringKind.HasToDestruct) {
+      const [rangeStart, rangeEnd] = shorthandInitRange ?? [patternStart, parser.startPosition];
+      throw new ParseError(rangeStart, rangeEnd, Errors.InvalidShorthandPropInit);
+    }
   } else {
     init = parseLeftHandSideExpression(parser, context | Context.DisallowIn, privateScope, 1, 0, 1);
   }
 
   if (consumedForOfDelimiter || (parser.getToken() & Token.IsInOrOf) === Token.IsInOrOf) {
+    // `for (a + b of c)`: point at the target, or at the invalid element of a pattern,
+    // `for ([a + b] of c)`
+    const invalidTargetRange: [Location, Location] =
+      init === pattern && parser.invalidTargetRange ? parser.invalidTargetRange : [tokenStart, parser.startPosition];
+
     if (consumedForOfDelimiter || parser.getToken() === Token.OfKeyword) {
-      if (parser.assignable & AssignmentTargetKind.Invalid)
-        parser.report(Errors.CantAssignToInOfForLoop, forAwait ? 'await' : 'of');
+      if (parser.assignable & AssignmentTargetKind.Invalid) {
+        throw new ParseError(
+          invalidTargetRange[0],
+          invalidTargetRange[1],
+          Errors.CantAssignToInOfForLoop,
+          forAwait ? 'await' : 'of',
+        );
+      }
 
       reinterpretToPattern(parser, init);
       if (!consumedForOfDelimiter) nextToken(parser, context | Context.AllowRegExp);
@@ -2564,7 +2652,9 @@ function parseForStatement(
     }
 
     if (resourceDeclarationKind) parser.report(Errors.UnexpectedToken, 'in');
-    if (parser.assignable & AssignmentTargetKind.Invalid) parser.report(Errors.CantAssignToInOfForLoop, 'in');
+    if (parser.assignable & AssignmentTargetKind.Invalid) {
+      throw new ParseError(invalidTargetRange[0], invalidTargetRange[1], Errors.CantAssignToInOfForLoop, 'in');
+    }
 
     reinterpretToPattern(parser, init);
     nextToken(parser, context | Context.AllowRegExp);
@@ -2597,11 +2687,20 @@ function parseForStatement(
       parser.report(Errors.CantAssignToInOfForLoop, 'loop');
     }
 
+    // Only `=` can take an array or object literal as its target, so `for ({a} += 1;;)` is an error like `({a} += 1)`
+    if (
+      init === pattern &&
+      parser.getToken() !== Token.Assign &&
+      (parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp
+    ) {
+      parser.report(Errors.CantAssignTo);
+    }
+
     init = parseAssignmentExpression(parser, context | Context.DisallowIn, privateScope, 0, 0, tokenStart, init);
   }
 
   if (parser.getToken() === Token.Comma)
-    init = parseSequenceExpression(parser, context, privateScope, 0, tokenStart, init);
+    init = parseSequenceExpression(parser, context | Context.DisallowIn, privateScope, 0, tokenStart, init);
 
   consume(parser, context | Context.AllowRegExp, Token.Semicolon);
 
@@ -2640,6 +2739,8 @@ function parseRestrictedIdentifier(parser: Parser, context: Context, scope: Scop
   if (!isValidIdentifier(context, parser.getToken())) parser.report(Errors.UnexpectedStrictReserved);
   if ((parser.getToken() & Token.IsEvalOrArguments) === Token.IsEvalOrArguments)
     parser.report(Errors.StrictEvalArguments);
+  // `let` and `yield` are identifiers in sloppy mode only, and an import is always in module code
+  validateBindingIdentifier(parser, context, BindingKind.Let, parser.getToken(), 0);
   scope?.addBlockName(context, parser.tokenValue, BindingKind.Let, parser.tokenStart, parser.currentLocation);
   return parseIdentifier(parser, context);
 }
@@ -2929,7 +3030,7 @@ function parseImportSpecifierOrNamedImports(
 
   nextToken(parser, context);
 
-  while (parser.getToken() & Token.IsIdentifier || parser.getToken() === Token.StringLiteral) {
+  while (isModuleExportName(parser.getToken())) {
     let { tokenValue, tokenStart, currentLocation } = parser;
 
     collectLeadingComments(parser);
@@ -3064,6 +3165,8 @@ function parseImportCallDeclaration(
 ): ESTree.ExpressionStatement {
   let expr: ESTree.Expression = parseImportExpression(parser, context, privateScope, /* inGroup */ 0, start);
 
+  parser.assignable = AssignmentTargetKind.Invalid;
+
   /** MemberExpression :
    *   1. PrimaryExpression
    *   2. MemberExpression [ AssignmentExpression ]
@@ -3084,6 +3187,13 @@ function parseImportCallDeclaration(
    */
 
   expr = parseMemberOrUpdateExpression(parser, context, privateScope, expr, 0, 0, start);
+
+  /** AssignmentExpression :
+   *   1. ConditionalExpression
+   *   2. LeftHandSideExpression = AssignmentExpression
+   */
+
+  expr = parseAssignmentExpression(parser, context, privateScope, 0, 0, start, expr);
 
   if (parser.getToken() === Token.Comma) {
     expr = parseSequenceExpression(parser, context, privateScope, 0, start, expr);
@@ -3177,56 +3287,65 @@ function parseExportDeclaration(
 
         const { flags } = parser;
 
-        if ((flags & Flags.NewLine) === 0) {
-          if (parser.getToken() === Token.FunctionKeyword) {
-            declaration = parseFunctionDeclaration(
+        if ((flags & Flags.NewLine) === 0 && parser.getToken() === Token.FunctionKeyword) {
+          declaration = parseFunctionDeclaration(
+            parser,
+            context,
+            scope,
+            undefined,
+            1,
+            HoistedFunctionFlags.Hoisted,
+            1,
+            tokenStart,
+            Origin.TopLevel,
+          );
+          break;
+        }
+
+        if (parser.getToken() === Token.Arrow) {
+          declaration = parseArrowFromIdentifier(
+            parser,
+            context & ~Context.InGlobal,
+            undefined,
+            'async',
+            declaration,
+            0,
+            1,
+            0,
+            tokenStart,
+          );
+        } else if ((flags & Flags.NewLine) === 0 && parser.getToken() === Token.LeftParen) {
+          declaration = parseAsyncArrowOrCallExpression(
+            parser,
+            context,
+            undefined,
+            declaration,
+            1,
+            BindingKind.ArgumentList,
+            flags,
+            tokenStart,
+          );
+          declaration = parseMemberOrUpdateExpression(parser, context, undefined, declaration, 0, 0, tokenStart);
+          declaration = parseAssignmentExpression(parser, context, undefined, 0, 0, tokenStart, declaration as any);
+        } else if ((flags & Flags.NewLine) === 0 && parser.getToken() & Token.IsIdentifier) {
+          if (scope)
+            scope = createArrowHeadParsingScope(
               parser,
               context,
-              scope,
-              undefined,
-              1,
-              HoistedFunctionFlags.Hoisted,
-              1,
-              tokenStart,
-              Origin.TopLevel,
+              parser.tokenValue,
+              parser.tokenStart,
+              parser.currentLocation,
             );
-          } else {
-            if (parser.getToken() === Token.LeftParen) {
-              declaration = parseAsyncArrowOrCallExpression(
-                parser,
-                context,
-                undefined,
-                declaration,
-                1,
-                BindingKind.ArgumentList,
-                flags,
-                tokenStart,
-              );
-              declaration = parseMemberOrUpdateExpression(parser, context, undefined, declaration, 0, 0, tokenStart);
-              declaration = parseAssignmentExpression(parser, context, undefined, 0, 0, tokenStart, declaration as any);
-            } else if (parser.getToken() & Token.IsIdentifier) {
-              if (scope)
-                scope = createArrowHeadParsingScope(
-                  parser,
-                  context,
-                  parser.tokenValue,
-                  parser.tokenStart,
-                  parser.currentLocation,
-                );
 
-              declaration = parseIdentifier(parser, context);
-              declaration = parseArrowFunctionExpression(
-                parser,
-                context,
-                scope,
-                undefined,
-                [declaration],
-                1,
-                tokenStart,
-              );
-            }
-          }
+          declaration = parseIdentifier(parser, context);
+          declaration = parseArrowFunctionExpression(parser, context, scope, undefined, [declaration], 1, tokenStart);
+        } else {
+          // `async` is an identifier reference here, e.g. `export default async + 1;`
+          declaration = parseMemberOrUpdateExpression(parser, context, undefined, declaration, 0, 0, tokenStart);
+          declaration = parseAssignmentExpression(parser, context, undefined, 0, 0, tokenStart, declaration as any);
         }
+
+        matchOrInsertSemicolon(parser, context | Context.AllowRegExp);
         break;
       }
 
@@ -3308,22 +3427,28 @@ function parseExportDeclaration(
       const tmpExportedNames: string[] = [];
       const tmpExportedBindings: string[] = [];
       let hasLiteralLocal: 0 | 1 = 0;
+      let reservedLocal: [Location, Location] | undefined;
 
-      while (parser.getToken() & Token.IsIdentifier || parser.getToken() === Token.StringLiteral) {
+      while (isModuleExportName(parser.getToken())) {
         const { tokenStart, tokenValue } = parser;
+        const localToken = parser.getToken();
+        const localEnd = parser.currentLocation;
 
         collectLeadingComments(parser);
 
         const local = parseModuleExportName(parser, context);
         if (local.type === 'Literal') {
           hasLiteralLocal = 1;
+        } else if (isReservedInModule(localToken)) {
+          // Without `from` the local name refers to a binding, so it can't be a reserved word, `export { if }`
+          reservedLocal ??= [tokenStart, localEnd];
         }
 
         let exported: ESTree.Identifier | ESTree.StringLiteral | null;
 
         if (parser.getToken() === Token.AsKeyword) {
           nextToken(parser, context);
-          if ((parser.getToken() & Token.IsIdentifier) === 0 && parser.getToken() !== Token.StringLiteral) {
+          if (!isModuleExportName(parser.getToken())) {
             parser.report(Errors.InvalidKeywordAsAlias);
           }
           if (scope) {
@@ -3371,6 +3496,8 @@ function parseExportDeclaration(
         if (hasLiteralLocal) {
           parser.report(Errors.InvalidExportReference);
         }
+
+        if (reservedLocal) throw new ParseError(reservedLocal[0], reservedLocal[1], Errors.InvalidExportReservedWord);
 
         if (scope) {
           tmpExportedNames.forEach((n) => parser.declareUnboundVariable(n));
@@ -3579,11 +3706,15 @@ function parseAssignmentExpression(
   if ((token & Token.IsAssignOp) === Token.IsAssignOp) {
     collectLeadingComments(parser);
 
-    if (parser.assignable & AssignmentTargetKind.Invalid) parser.report(Errors.CantAssignTo);
+    // Point at the target, not at the operator
+    if (parser.assignable & AssignmentTargetKind.Invalid) {
+      throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
+    }
     // B.3.9
     // ||=, &&=, and ??= ignores WebCompat left side
-    if ((token & Token.IsLogical) === Token.IsLogical && parser.assignable & AssignmentTargetKind.WebCompat)
-      parser.report(Errors.CantAssignTo);
+    if ((token & Token.IsLogical) === Token.IsLogical && parser.assignable & AssignmentTargetKind.WebCompat) {
+      throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
+    }
     if (
       (!isPattern && token === Token.Assign && ((left as ESTree.Expression).type as string) === 'ArrayExpression') ||
       ((left as ESTree.Expression).type as string) === 'ObjectExpression'
@@ -3591,11 +3722,16 @@ function parseAssignmentExpression(
       reinterpretToPattern(parser, left!);
     }
 
+    // An enclosing pattern reports the call, not the whole assignment, `[f() = 1] = c`
+    const callRange: [Location, Location] | null =
+      parser.assignable & AssignmentTargetKind.WebCompat ? [start, parser.startPosition] : null;
+
     nextToken(parser, context | Context.AllowRegExp);
 
     const right = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
 
     parser.assignable = AssignmentTargetKind.Invalid;
+    if (callRange) parser.invalidTargetRange = callRange;
 
     return parser.finishNode(
       isPattern
@@ -3630,7 +3766,7 @@ function parseAssignmentExpression(
    *
    */
   if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-    left = parseConditionalExpression(parser, context, privateScope, left as ESTree.Expression, start);
+    left = parseConditionalExpression(parser, context, privateScope, left as ESTree.Expression, start, inGroup);
   }
 
   return left as ESTree.Expression;
@@ -3658,10 +3794,24 @@ function parseAssignmentExpressionOrPattern(
   const token = parser.getToken();
 
   collectLeadingComments(parser);
+  // The value must be a valid target, `({a: {}?.b = 1})` and `({[k]: this = 1})` are not
+  if (parser.assignable & AssignmentTargetKind.Invalid) {
+    throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
+  }
+  // ||=, &&=, and ??= ignores WebCompat left side
+  if ((token & Token.IsLogical) === Token.IsLogical && parser.assignable & AssignmentTargetKind.WebCompat) {
+    throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
+  }
+
+  // An enclosing pattern reports the call, not the whole assignment, `({a: {}() = 1} = c)`
+  const callRange: [Location, Location] | null =
+    parser.assignable & AssignmentTargetKind.WebCompat ? [start, parser.startPosition] : null;
 
   nextToken(parser, context | Context.AllowRegExp);
 
   const right = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
+
+  if (callRange) parser.invalidTargetRange = callRange;
 
   left = parser.finishNode(
     isPattern
@@ -3690,6 +3840,7 @@ function parseAssignmentExpressionOrPattern(
  * @param parser  Parser object
  * @param context Context masks
  * @param test ESTree AST node
+ * @param inGroup
  */
 function parseConditionalExpression(
   parser: Parser,
@@ -3697,6 +3848,7 @@ function parseConditionalExpression(
   privateScope: PrivateScope | undefined,
   test: ESTree.Expression,
   start: Location,
+  inGroup: 0 | 1,
 ): ESTree.ConditionalExpression {
   // ConditionalExpression ::
   //   LogicalOrExpression
@@ -3710,7 +3862,7 @@ function parseConditionalExpression(
     (context | Context.DisallowIn) ^ Context.DisallowIn,
     privateScope,
     1,
-    0,
+    inGroup,
     parser.tokenStart,
   );
   consume(parser, context | Context.AllowRegExp, Token.Colon);
@@ -3718,7 +3870,7 @@ function parseConditionalExpression(
   // In parsing the first assignment expression in conditional
   // expressions we always accept the 'in' keyword; see ECMA-262,
   // section 11.12, page 58.
-  const alternate = parseExpression(parser, context, privateScope, 1, 0, parser.tokenStart);
+  const alternate = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
   parser.assignable = AssignmentTargetKind.Invalid;
   return parser.finishNode<ESTree.ConditionalExpression>(
     {
@@ -3750,6 +3902,11 @@ function parseBinaryExpression(
   operator: Token,
   left: ESTree.Expression,
 ): ESTree.Expression {
+  // A `yield` expression without an operand or an unparenthesized arrow function can not
+  // be extended by a binary operator. After a line break the operator can only start a
+  // new statement through ASI, so stop before it.
+  if (parser.noContinuationAt === parser.tokenIndex) return left;
+
   const bit = -((context & Context.DisallowIn) > 0) & Token.InKeyword;
   let t: Token;
   let precedence: number;
@@ -3799,7 +3956,11 @@ function parseBinaryExpression(
     );
   }
 
-  if (parser.getToken() === Token.Assign) parser.report(Errors.CantAssignTo);
+  // Report from the outermost call (the callers pass 4, the operands a real
+  // precedence), so the error covers the whole target of `a + b = 1`
+  if (minPrecedence === 4 && parser.getToken() === Token.Assign) {
+    throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
+  }
 
   return left;
 }
@@ -3837,10 +3998,16 @@ function parseUnaryExpression(
   const arg = parseLeftHandSideExpression(parser, context, privateScope, 0, inGroup, 1);
   if (parser.getToken() === Token.Exponentiation) parser.report(Errors.InvalidExponentiationLHS);
   if (context & Context.Strict && unaryOperator === Token.DeleteKeyword) {
-    if (arg.type === 'Identifier') {
+    // The early errors also apply through parentheses (kept with `preserveParens`)
+    // and to an optional chain that ends with a private name (`delete a?.#x`)
+    let target = arg as ESTree.Expression | ESTree.ParenthesizedExpression;
+    while (target.type === 'ParenthesizedExpression' || target.type === 'ChainExpression') {
+      target = target.expression;
+    }
+    if (target.type === 'Identifier') {
       parser.report(Errors.StrictDelete);
       // Prohibit delete of private class elements
-    } else if (isPropertyWithPrivateFieldKey(arg)) {
+    } else if (isPropertyWithPrivateFieldKey(target)) {
       parser.report(Errors.DeletePrivateField);
     }
   }
@@ -3951,7 +4118,7 @@ function parseYieldExpressionOrIdentifier(
 
     nextToken(parser, context | Context.AllowRegExp);
     if (context & Context.InArgumentList) throw new ParseError(start, parser.startPosition, Errors.YieldInParameter);
-    if (!canAssign) parser.report(Errors.CantAssignTo);
+    if (!canAssign) throw new ParseError(start, parser.startPosition, Errors.CantAssignTo);
     if (parser.getToken() === Token.QuestionMark) parser.report(Errors.InvalidTernaryYield);
 
     let argument: ESTree.Expression | null = null;
@@ -3959,11 +4126,27 @@ function parseYieldExpressionOrIdentifier(
 
     if ((parser.flags & Flags.NewLine) === 0) {
       delegate = consumeOpt(parser, context | Context.AllowRegExp, Token.Multiply);
-      if (parser.getToken() & (Token.Contextual | Token.IsExpressionStart) || delegate) {
+      // A private name can start the operand as the left side of a brand check (`yield #x in obj`)
+      if (
+        parser.getToken() & (Token.Contextual | Token.IsExpressionStart) ||
+        parser.getToken() === Token.PrivateField ||
+        delegate
+      ) {
         argument = parseExpression(parser, context, privateScope, 1, 0, parser.tokenStart);
       }
     } else if (parser.getToken() === Token.Multiply) {
       parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
+    }
+
+    // A YieldExpression is a complete AssignmentExpression, so a member access, call, tagged template or binary
+    // operator can't continue it. Without an operand, such a token on the same line is an error (`yield.x`,
+    // `yield > 1`). After a line break it can only start a new statement through ASI (`yield\n(x)` is
+    // `yield; (x)`), so the caller must stop before it.
+    if (parser.getToken() & (Token.IsMemberOrCallExpression | Token.IsBinaryOp)) {
+      if (argument === null && (parser.flags & Flags.NewLine) === 0) {
+        parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
+      }
+      parser.noContinuationAt = parser.tokenIndex;
     }
 
     parser.assignable = AssignmentTargetKind.Invalid;
@@ -3980,7 +4163,7 @@ function parseYieldExpressionOrIdentifier(
 
   if (context & Context.Strict) parser.report(Errors.DisallowedInContext, 'yield');
 
-  return parseIdentifierOrArrow(parser, context, privateScope);
+  return parseIdentifierOrArrow(parser, context, privateScope, 0, canAssign);
 }
 
 /**
@@ -3989,13 +4172,16 @@ function parseYieldExpressionOrIdentifier(
  * @param parser  Parser object
  * @param context Context masks
  * @param inNew
+ * @param isLHS
  */
 function parseAwaitExpressionOrIdentifier(
   parser: Parser,
   context: Context,
   privateScope: PrivateScope | undefined,
   inNew: 0 | 1,
+  isLHS: 0 | 1,
   inGroup: 0 | 1,
+  canAssign: 0 | 1,
   start: Location,
 ): ESTree.IdentifierOrExpression | ESTree.AwaitExpression {
   if (inGroup) {
@@ -4014,13 +4200,16 @@ function parseAwaitExpressionOrIdentifier(
   const allowRegExp: 0 | 1 = !isEscaped && context & (Context.InAwaitContext | Context.Module) ? 1 : 0;
 
   // Peek next Token first;
-  const possibleIdentifierOrArrowFunc = parseIdentifierOrArrow(parser, context, privateScope, allowRegExp);
+  const possibleIdentifierOrArrowFunc = parseIdentifierOrArrow(parser, context, privateScope, allowRegExp, canAssign);
 
   // If got an arrow function, or token after "await" is not an expression.
+  // Strict mode reserved words such as `static` are not flagged as expression starts, but "await" before them is
+  // still the await keyword. In strict mode the error is then reported at the reserved word.
   const isIdentifier =
     isEscaped ||
     possibleIdentifierOrArrowFunc.type === 'ArrowFunctionExpression' ||
-    (parser.getToken() & Token.IsExpressionStart) === 0;
+    ((parser.getToken() & Token.IsExpressionStart) === 0 &&
+      (parser.getToken() & Token.FutureReserved) !== Token.FutureReserved);
 
   if (isIdentifier) {
     if (context & Context.InAwaitContext)
@@ -4044,7 +4233,8 @@ function parseAwaitExpressionOrIdentifier(
 
   // await expression is only allowed in async func or at module top level.
   if (context & Context.InAwaitContext || (context & Context.Module && context & Context.InGlobal)) {
-    if (inNew) throw new ParseError(start, parser.startPosition, Errors.Unexpected);
+    // An AwaitExpression is neither a MemberExpression (`new await x`) nor a LeftHandSideExpression (`extends await x`)
+    if (inNew || !isLHS) throw new ParseError(start, parser.startPosition, Errors.Unexpected);
 
     collectLeadingComments(parser);
 
@@ -4091,6 +4281,9 @@ function parseFunctionBody(
   const { tokenStart } = parser;
 
   collectLeadingComments(parser);
+  // A "use strict" directive only applies to this body. The token after the closing `}`
+  // belongs to the enclosing code, so it is scanned with the enclosing strictness.
+  const enclosingStrict = context & Context.Strict;
 
   // Pending legacy-octal errors belong to the enclosing code unit, not to this body.
   parser.flags &= ~(Flags.Octal | Flags.EightAndNine);
@@ -4123,7 +4316,10 @@ function parseFunctionBody(
 
         functionScope?.reportScopeError();
       }
-      body.push(parseDirective(parser, context, expr, token, tokenStart));
+      const statement = parseDirective(parser, context, expr, token, tokenStart);
+      body.push(statement);
+      // The directive prologue ends at the first statement that isn't just a string literal
+      if (statement.expression !== expr) break;
     }
     if (context & Context.Strict) {
       if (funcNameToken) {
@@ -4151,8 +4347,18 @@ function parseFunctionBody(
   parser.flags =
     (parser.flags | Flags.StrictEvalArguments | Flags.HasStrictReserved | Flags.Octal | Flags.EightAndNine) ^
     (Flags.StrictEvalArguments | Flags.HasStrictReserved | Flags.Octal | Flags.EightAndNine);
+  // Don't let the range of these parameters leak into a later function
+  parser.strictReservedRange = null;
 
-  parser.destructible = (parser.destructible | DestructuringKind.Yield) ^ DestructuringKind.Yield;
+  // A function body is a function boundary. Yield/await recorded while parsing it
+  // belong to this body, not to an enclosing parameter list, and yield/await
+  // recorded by an enclosing parameter list before this body must survive it.
+  const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
+  const previousFirstAwaitLocation = parser.firstAwaitLocation;
+  const previousFirstYieldLocation = parser.firstYieldLocation;
+  parser.destructible &= ~(DestructuringKind.Yield | DestructuringKind.Await);
+  parser.firstAwaitLocation = null;
+  parser.firstYieldLocation = null;
 
   let innerComments = null;
   if (parser.options.attachComments) {
@@ -4166,6 +4372,13 @@ function parseFunctionBody(
     body.push(parseStatementListItem(parser, context, scope, privateScope, {}, Origin.TopLevel) as ESTree.Statement);
   }
 
+  parser.destructible =
+    (parser.destructible & ~(DestructuringKind.Yield | DestructuringKind.Await)) | previousAwaitYield;
+  parser.firstAwaitLocation = previousFirstAwaitLocation;
+  parser.firstYieldLocation = previousFirstYieldLocation;
+
+  context = (context & ~Context.Strict) | enclosingStrict;
+
   consume(
     parser,
     origin & (Origin.Arrow | Origin.Declaration) ? context | Context.AllowRegExp : context,
@@ -4173,8 +4386,6 @@ function parseFunctionBody(
   );
 
   parser.flags &= ~(Flags.NonSimpleParameterList | Flags.Octal | Flags.EightAndNine);
-
-  if (parser.getToken() === Token.Assign) parser.report(Errors.CantAssignTo);
 
   const blockNode = parser.finishNode<ESTree.BlockStatement>(
     {
@@ -4212,14 +4423,13 @@ function parseSuperExpression(parser: Parser, context: Context): ESTree.Super {
     }
     case Token.LeftBracket:
     case Token.Period: {
-      // new super() is never allowed.
       // super() is only allowed in derived constructor
       if ((context & Context.SuperProperty) === 0) parser.report(Errors.InvalidSuperProperty);
       parser.assignable = AssignmentTargetKind.Simple;
       break;
     }
     default:
-      parser.report(Errors.UnexpectedToken, 'super');
+      throw new ParseError(tokenStart, parser.startPosition, Errors.UnexpectedToken, 'super');
   }
 
   return parser.finishNode<ESTree.Super>({ type: 'Super' }, tokenStart);
@@ -4259,7 +4469,7 @@ function parseLeftHandSideExpression(
     allowPrivateId,
   );
 
-  return parseMemberOrUpdateExpression(parser, context, privateScope, expression, inGroup, 0, start);
+  return parseMemberOrUpdateExpression(parser, context, privateScope, expression, inGroup, 0, start, isLHS);
 }
 
 /**
@@ -4271,7 +4481,15 @@ function parseLeftHandSideExpression(
  * @param start
  */
 function parseUpdateExpression(parser: Parser, context: Context, expr: ESTree.Expression, start: Location) {
-  if (parser.assignable & AssignmentTargetKind.Invalid) parser.report(Errors.InvalidIncDecTarget);
+  // An array or object literal nested in another literal is still marked assignable, because it may become a
+  // destructuring pattern, but it can never be the operand of `++` or `--`.
+  if (
+    parser.assignable & AssignmentTargetKind.Invalid ||
+    expr.type === 'ArrayExpression' ||
+    expr.type === 'ObjectExpression'
+  ) {
+    parser.report(Errors.InvalidIncDecTarget);
+  }
 
   const token = parser.getToken();
 
@@ -4298,6 +4516,7 @@ function parseUpdateExpression(parser: Parser, context: Context, expr: ESTree.Ex
  * @param expr ESTree AST node
  * @param inGroup
  * @param start
+ * @param isLHS
  */
 function parseMemberOrUpdateExpression(
   parser: Parser,
@@ -4307,10 +4526,19 @@ function parseMemberOrUpdateExpression(
   inGroup: 0 | 1,
   inChain: 0 | 1,
   start: Location,
+  isLHS: 0 | 1 = 1,
 ): any {
-  if ((parser.getToken() & Token.IsUpdateOp) === Token.IsUpdateOp && (parser.flags & Flags.NewLine) === 0) {
+  // A postfix UpdateExpression is not a LeftHandSideExpression, so `extends a++ {}` stops before the `++`
+  if (isLHS && (parser.getToken() & Token.IsUpdateOp) === Token.IsUpdateOp && (parser.flags & Flags.NewLine) === 0) {
     expr = parseUpdateExpression(parser, context, expr, start);
   } else if ((parser.getToken() & Token.IsMemberOrCallExpression) === Token.IsMemberOrCallExpression) {
+    // A `yield` expression without an operand or an unparenthesized arrow function can not
+    // be extended by a member access, call or tagged template. After a line break the token
+    // can only start a new statement through ASI, so stop before it.
+    if (parser.noContinuationAt === parser.tokenIndex) {
+      return expr;
+    }
+
     context = (context | Context.DisallowIn) ^ Context.DisallowIn;
     collectLeadingComments(parser);
     switch (parser.getToken()) {
@@ -4327,7 +4555,7 @@ function parseMemberOrUpdateExpression(
             ? AssignmentTargetKind.Invalid
             : AssignmentTargetKind.Simple;
 
-        const property = parsePropertyOrPrivatePropertyName(parser, context | Context.TaggedTemplate, privateScope, 1);
+        const property = parsePropertyOrPrivatePropertyName(parser, context, privateScope, 1);
 
         expr = parser.finishNode<ESTree.MemberExpression>(
           {
@@ -4344,11 +4572,6 @@ function parseMemberOrUpdateExpression(
 
       /* Property */
       case Token.LeftBracket: {
-        if ((parser.flags & Flags.DisallowInvoke) === Flags.DisallowInvoke) {
-          parser.flags = (parser.flags | Flags.DisallowInvoke) ^ Flags.DisallowInvoke;
-          return expr;
-        }
-
         let restoreHasOptionalChaining = false;
         if ((parser.flags & Flags.HasOptionalChaining) === Flags.HasOptionalChaining) {
           restoreHasOptionalChaining = true;
@@ -4383,11 +4606,6 @@ function parseMemberOrUpdateExpression(
 
       /* Call */
       case Token.LeftParen: {
-        if ((parser.flags & Flags.DisallowCall) === Flags.DisallowCall) {
-          parser.flags = (parser.flags | Flags.DisallowCall) ^ Flags.DisallowCall;
-          return expr;
-        }
-
         let restoreHasOptionalChaining = false;
         if ((parser.flags & Flags.HasOptionalChaining) === Flags.HasOptionalChaining) {
           restoreHasOptionalChaining = true;
@@ -4396,7 +4614,7 @@ function parseMemberOrUpdateExpression(
 
         const args = parseArguments(parser, context, privateScope, inGroup);
 
-        if (!(context & Context.Strict) && parser.options.webcompat) {
+        if (!restoreHasOptionalChaining && !(context & Context.Strict) && parser.options.webcompat) {
           parser.assignable = AssignmentTargetKind.WebCompat;
         } else {
           parser.assignable = AssignmentTargetKind.Invalid;
@@ -4423,7 +4641,7 @@ function parseMemberOrUpdateExpression(
         nextToken(parser, (context | Context.AllowEscapedKeyword | Context.InGlobal) ^ Context.InGlobal); // skips: '?.'
         parser.flags |= Flags.HasOptionalChaining;
         parser.assignable = AssignmentTargetKind.Invalid;
-        expr = parseOptionalChain(parser, context, privateScope, expr, start);
+        expr = parseOptionalChain(parser, context, privateScope, expr, start, inGroup);
         break;
       }
 
@@ -4440,14 +4658,14 @@ function parseMemberOrUpdateExpression(
             tag: expr,
             quasi:
               parser.getToken() === Token.TemplateContinuation
-                ? parseTemplate(parser, context | Context.TaggedTemplate, privateScope)
-                : parseTemplateLiteral(parser, context),
+                ? parseTemplate(parser, context | Context.TaggedTemplate, privateScope, inGroup)
+                : parseTemplateLiteral(parser, context | Context.TaggedTemplate),
           },
           start,
         );
     }
 
-    expr = parseMemberOrUpdateExpression(parser, context, privateScope, expr, 0, 1, start);
+    expr = parseMemberOrUpdateExpression(parser, context, privateScope, expr, inGroup, 1, start, isLHS);
   }
 
   // Finalize ChainExpression
@@ -4473,6 +4691,7 @@ function parseMemberOrUpdateExpression(
  * @param parser  Parser object
  * @param context Context masks
  * @param expr  ESTree AST node
+ * @param inGroup
  */
 function parseOptionalChain(
   parser: Parser,
@@ -4480,6 +4699,7 @@ function parseOptionalChain(
   privateScope: PrivateScope | undefined,
   expr: ESTree.Expression,
   start: Location,
+  inGroup: 0 | 1,
 ): ESTree.MemberExpression | ESTree.CallExpression {
   collectLeadingComments(parser);
   let restoreHasOptionalChaining = false;
@@ -4493,7 +4713,7 @@ function parseOptionalChain(
   if (parser.getToken() === Token.LeftBracket) {
     nextToken(parser, context | Context.AllowRegExp);
     const { tokenStart } = parser;
-    const property = parseExpressions(parser, context, privateScope, 0, 1, tokenStart);
+    const property = parseExpressions(parser, context, privateScope, inGroup, 1, tokenStart);
     consume(parser, context, Token.RightBracket);
     parser.assignable = AssignmentTargetKind.Invalid;
     node = parser.finishNode<ESTree.MemberExpression>(
@@ -4507,13 +4727,9 @@ function parseOptionalChain(
       start,
     );
   } else if (parser.getToken() === Token.LeftParen) {
-    const args = parseArguments(parser, context, privateScope, 0);
+    const args = parseArguments(parser, context, privateScope, inGroup);
 
-    if (!(context & Context.Strict) && parser.options.webcompat) {
-      parser.assignable = AssignmentTargetKind.WebCompat;
-    } else {
-      parser.assignable = AssignmentTargetKind.Invalid;
-    }
+    parser.assignable = AssignmentTargetKind.Invalid;
 
     node = parser.finishNode<ESTree.CallExpression>(
       {
@@ -4672,7 +4888,7 @@ function parsePrimaryExpression(
     switch (parser.getToken()) {
       case Token.AwaitKeyword:
       case Token.AwaitKeyword | Token.IsEscaped:
-        return parseAwaitExpressionOrIdentifier(parser, context, privateScope, inNew, inGroup, start);
+        return parseAwaitExpressionOrIdentifier(parser, context, privateScope, inNew, isLHS, inGroup, canAssign, start);
       case Token.YieldKeyword:
         return parseYieldExpressionOrIdentifier(parser, context, privateScope, inGroup, canAssign, start);
       case Token.AsyncKeyword:
@@ -4683,7 +4899,7 @@ function parsePrimaryExpression(
     const { tokenValue } = parser;
     const token = parser.getToken();
 
-    const expr = parseIdentifier(parser, context | Context.TaggedTemplate);
+    const expr = parseIdentifier(parser, context);
 
     if (parser.getToken() === Token.Arrow) {
       if (!isLHS) parser.report(Errors.Unexpected);
@@ -4708,12 +4924,15 @@ function parsePrimaryExpression(
     if (
       context & Context.InClass &&
       !(context & Context.InMethodOrFunction) &&
-      !(context & Context.InArgumentList) &&
       // Use tokenValue instead of token === Token.Arguments
-      // because "arguments" maybe escaped like argument\u0073
-      parser.tokenValue === 'arguments'
+      // because "arguments" maybe escaped like argument\u0073.
+      // It is the value saved before `parseIdentifier`, `parser.tokenValue` is the next token's.
+      tokenValue === 'arguments' &&
+      // `arguments:` at the start of a statement is a label, not a reference
+      !(origin & Origin.Statement && parser.getToken() === Token.Colon)
     )
-      parser.report(Errors.InvalidClassFieldArgEval);
+      // Report the `arguments` token itself, which has already been consumed
+      throw new ParseError(start, parser.startPosition, Errors.InvalidClassFieldArgEval);
 
     // Only a "simple validation" is done here to handle 'let' edge cases
 
@@ -4760,7 +4979,7 @@ function parsePrimaryExpression(
       parser.leadingComments.pop();
       const exprNode = parseParenthesizedExpression(
         parser,
-        context | Context.TaggedTemplate,
+        context,
         privateScope,
         canAssign,
         BindingKind.ArgumentList,
@@ -4794,7 +5013,7 @@ function parsePrimaryExpression(
     case Token.TemplateSpan:
       return parseTemplateLiteral(parser, context);
     case Token.TemplateContinuation:
-      return parseTemplate(parser, context, privateScope);
+      return parseTemplate(parser, context, privateScope, inGroup);
     case Token.NewKeyword:
       return parseNewExpression(parser, context, privateScope, inGroup);
     case Token.BigIntLiteral:
@@ -4811,10 +5030,23 @@ function parsePrimaryExpression(
     case Token.ImportKeyword:
       return parseImportCallOrMetaExpression(parser, context, privateScope, inNew, inGroup, start);
     case Token.LessThan:
-      if (parser.options.jsx)
-        return parseJSXRootElementOrFragment(parser, context, privateScope, /*inJSXChild*/ 0, parser.tokenStart);
+      if (parser.options.jsx) {
+        // `in` is allowed in the `{}` expressions of a JSX element
+        const element = parseJSXRootElementOrFragment(
+          parser,
+          (context | Context.DisallowIn) ^ Context.DisallowIn,
+          privateScope,
+          /*inJSXChild*/ 0,
+          parser.tokenStart,
+        );
+        parser.assignable = AssignmentTargetKind.Invalid;
+        return element;
+      }
+    // falls through
     default:
-      if (isValidIdentifier(context, parser.getToken())) return parseIdentifierOrArrow(parser, context, privateScope);
+      if (isValidIdentifier(context, parser.getToken())) {
+        return parseIdentifierOrArrow(parser, context, privateScope, 0, canAssign);
+      }
       parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
   }
 }
@@ -4933,7 +5165,9 @@ function parseImportExpression(
 
   if (parser.getToken() === Token.Ellipsis) parser.report(Errors.InvalidSpreadInImport);
 
-  const source = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
+  // Both arguments of an `ImportCall` are `AssignmentExpression[+In]`
+  const expContext = (context | Context.DisallowIn) ^ Context.DisallowIn;
+  const source = parseExpression(parser, expContext, privateScope, 1, inGroup, parser.tokenStart);
 
   let options: ESTree.Expression | null = null;
 
@@ -4941,7 +5175,6 @@ function parseImportExpression(
     consume(parser, context, Token.Comma);
 
     if (parser.getToken() !== Token.RightParen) {
-      const expContext = (context | Context.DisallowIn) ^ Context.DisallowIn;
       options = parseExpression(parser, expContext, privateScope, 1, inGroup, parser.tokenStart);
     }
 
@@ -5041,11 +5274,32 @@ function parseModuleExportName(parser: Parser, context: Context): ESTree.Identif
       parser.report(Errors.InvalidExportName);
     }
     return parseLiteral<ESTree.StringLiteral>(parser, context);
-  } else if (parser.getToken() & Token.IsIdentifier) {
+  } else if (isModuleExportName(parser.getToken())) {
     return parseIdentifier(parser, context);
   } else {
     parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
   }
+}
+
+// ModuleExportName is an IdentifierName, so it can be any keyword, also with an escape, `export { \u0069f } from 'm'`
+function isModuleExportName(token: Token): boolean {
+  return (
+    (token & Token.IsIdentifier) !== 0 ||
+    token === Token.StringLiteral ||
+    token === Token.EscapedReserved ||
+    token === Token.EscapedFutureReserved
+  );
+}
+
+// Module code is strict, so the future reserved words in strict mode and `await` are reserved as well
+function isReservedInModule(token: Token): boolean {
+  return (
+    (token & Token.Reserved) === Token.Reserved ||
+    (token & Token.FutureReserved) === Token.FutureReserved ||
+    token === Token.AwaitKeyword ||
+    token === Token.EscapedReserved ||
+    token === Token.EscapedFutureReserved
+  );
 }
 
 /**
@@ -5148,6 +5402,7 @@ function parseTemplateLiteral(parser: Parser, context: Context): ESTree.Template
   collectLeadingComments(parser);
 
   parser.assignable = AssignmentTargetKind.Invalid;
+  reportTemplateEscapeError(parser, context);
   const { tokenValue, tokenRaw, tokenStart } = parser;
   consume(parser, context, Token.TemplateSpan);
   const quasis = [parseTemplateElement(parser, tokenValue, tokenRaw, tokenStart, true)];
@@ -5167,37 +5422,42 @@ function parseTemplateLiteral(parser: Parser, context: Context): ESTree.Template
  *
  * @param parser  Parser object
  * @param context Context masks
+ * @param inGroup
  */
 function parseTemplate(
   parser: Parser,
   context: Context,
   privateScope: PrivateScope | undefined,
+  inGroup: 0 | 1,
 ): ESTree.TemplateLiteral {
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
+  // A template in a substitution is not tagged by the template around it
+  const substitutionContext = context & ~Context.TaggedTemplate;
 
   collectLeadingComments(parser);
 
+  reportTemplateEscapeError(parser, context);
   const { tokenValue, tokenRaw, tokenStart } = parser;
-  consume(parser, (context & ~Context.TaggedTemplate) | Context.AllowRegExp, Token.TemplateContinuation);
+  consume(parser, substitutionContext | Context.AllowRegExp, Token.TemplateContinuation);
 
   const quasis = [parseTemplateElement(parser, tokenValue, tokenRaw, tokenStart, /* tail */ false)];
 
-  const expressions = [
-    parseExpressions(parser, context & ~Context.TaggedTemplate, privateScope, 0, 1, parser.tokenStart),
-  ];
+  const expressions = [parseExpressions(parser, substitutionContext, privateScope, inGroup, 1, parser.tokenStart)];
 
   if (parser.getToken() !== Token.RightBrace) parser.report(Errors.InvalidTemplateContinuation);
 
   while (parser.setToken(scanTemplateTail(parser, context), true) !== Token.TemplateSpan) {
+    reportTemplateEscapeError(parser, context);
     const { tokenValue, tokenRaw, tokenStart } = parser;
-    consume(parser, (context & ~Context.TaggedTemplate) | Context.AllowRegExp, Token.TemplateContinuation);
+    consume(parser, substitutionContext | Context.AllowRegExp, Token.TemplateContinuation);
     quasis.push(parseTemplateElement(parser, tokenValue, tokenRaw, tokenStart, /* tail */ false));
 
-    expressions.push(parseExpressions(parser, context, privateScope, 0, 1, parser.tokenStart));
+    expressions.push(parseExpressions(parser, substitutionContext, privateScope, inGroup, 1, parser.tokenStart));
     if (parser.getToken() !== Token.RightBrace) parser.report(Errors.InvalidTemplateContinuation);
   }
 
   {
+    reportTemplateEscapeError(parser, context);
     const { tokenValue, tokenRaw, tokenStart } = parser;
     consume(parser, context, Token.TemplateSpan);
     quasis.push(parseTemplateElement(parser, tokenValue, tokenRaw, tokenStart, /* tail */ true));
@@ -5213,6 +5473,16 @@ function parseTemplate(
     },
     tokenStart,
   );
+}
+
+/**
+ * Reports an invalid escape sequence in the current template token, unless the template is tagged
+ *
+ * @param parser  Parser object
+ * @param context Context masks
+ */
+function reportTemplateEscapeError(parser: Parser, context: Context): void {
+  if ((context & Context.TaggedTemplate) === 0 && parser.templateEscapeError) throw parser.templateEscapeError;
 }
 
 /**
@@ -5272,18 +5542,20 @@ function parseTemplateElement(
  *
  * @param parser  Parser object
  * @param context Context masks
+ * @param inGroup
  */
 function parseSpreadElement(
   parser: Parser,
   context: Context,
   privateScope: PrivateScope | undefined,
+  inGroup: 0 | 1,
 ): ESTree.SpreadElement {
   const start = parser.tokenStart;
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   collectLeadingComments(parser);
   consume(parser, context | Context.AllowRegExp, Token.Ellipsis);
-  const argument = parseExpression(parser, context, privateScope, 1, 0, parser.tokenStart);
+  const argument = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
   parser.assignable = AssignmentTargetKind.Simple;
   return parser.finishNode<ESTree.SpreadElement>(
     {
@@ -5313,13 +5585,13 @@ function parseArguments(
   const args: (ESTree.Expression | ESTree.SpreadElement)[] = [];
 
   if (parser.getToken() === Token.RightParen) {
-    nextToken(parser, context | Context.TaggedTemplate);
+    nextToken(parser, context);
     return args;
   }
 
   while (parser.getToken() !== Token.RightParen) {
     if (parser.getToken() === Token.Ellipsis) {
-      args.push(parseSpreadElement(parser, context, privateScope));
+      args.push(parseSpreadElement(parser, context, privateScope, inGroup));
     } else {
       args.push(parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart));
     }
@@ -5331,7 +5603,7 @@ function parseArguments(
     if (parser.getToken() === Token.RightParen) break;
   }
 
-  consume(parser, context | Context.TaggedTemplate, Token.RightParen);
+  consume(parser, context, Token.RightParen);
 
   return args;
 }
@@ -5532,8 +5804,7 @@ function parseFunctionDeclaration(
       ((context | modifierFlags) ^ modifierFlags) |
       Context.AllowNewTarget |
       (isAsync ? Context.InAwaitContext : 0) |
-      (isGenerator ? Context.InYieldContext : 0) |
-      (isGenerator ? 0 : Context.AllowEscapedKeyword);
+      (isGenerator ? Context.InYieldContext : 0);
   }
 
   functionScope = functionScope?.createChildScope(ScopeKind.FunctionParams);
@@ -5628,11 +5899,7 @@ function parseFunctionExpression(
     id = parseIdentifier(parser, context);
   }
 
-  context =
-    ((context | modifierFlags) ^ modifierFlags) |
-    Context.AllowNewTarget |
-    generatorAndAsyncFlags |
-    (isGenerator ? 0 : Context.AllowEscapedKeyword);
+  context = ((context | modifierFlags) ^ modifierFlags) | Context.AllowNewTarget | generatorAndAsyncFlags;
 
   scope = scope?.createChildScope(ScopeKind.FunctionParams);
 
@@ -5722,6 +5989,10 @@ function parseArrayLiteral(
     parser.report(Errors.InvalidShorthandPropInit);
   }
 
+  // An array or object literal is only an assignment target as a destructuring pattern before `=`, which is
+  // handled above, so it can't be the operand of `++` or `--`.
+  if (expr.type === 'ArrayExpression') parser.assignable = AssignmentTargetKind.Invalid;
+
   return expr as ESTree.ArrayExpression;
 }
 
@@ -5751,6 +6022,8 @@ function parseArrayExpressionOrPattern(
   origin: Origin = Origin.None,
 ): ESTree.ArrayExpression | ESTree.ArrayPattern | ESTree.AssignmentExpression {
   const { tokenStart: start } = parser;
+  // Keep an outer `yield` or `await` for the enclosing arrow parameters, `(a = yield []) => {}`
+  const outerAwaitYield = parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield);
 
   /* ArrayLiteral :
    *   [ Elision opt ]
@@ -5796,7 +6069,11 @@ function parseArrayExpressionOrPattern(
 
   const elements: (ESTree.Identifier | ESTree.AssignmentExpression | null)[] = [];
   let destructible = DestructuringKind.None;
+  let invalidTargetRange: [Location, Location] | null = null;
+  let shorthandInitRange: [Location, Location] | null = null;
 
+  // `in` is allowed inside the brackets, but the right-hand side of `[a] = b` keeps the outer `[~In]`
+  const outerContext = context;
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   while (parser.getToken() !== Token.RightBracket) {
@@ -5807,18 +6084,27 @@ function parseArrayExpressionOrPattern(
 
       const { tokenStart, tokenValue, currentLocation } = parser;
       const token = parser.getToken();
+      const previousDestructible = destructible;
+      parser.invalidTargetRange = null;
+      parser.shorthandInitRange = null;
 
       if (token & Token.IsIdentifier) {
         left = parsePrimaryExpression(parser, context, privateScope, kind, 0, 1, inGroup, 1, tokenStart);
 
         if (parser.getToken() === Token.Assign) {
           if (parser.assignable & AssignmentTargetKind.Invalid) parser.report(Errors.CantAssignTo);
+          // A call is only assignable for web compatibility, it can't be destructured into, `[async() = 1] = c`
+          const callRange: [Location, Location] | null =
+            parser.assignable & AssignmentTargetKind.WebCompat ? [tokenStart, parser.startPosition] : null;
+          if (callRange) destructible |= DestructuringKind.CannotDestruct;
 
           nextToken(parser, context | Context.AllowRegExp);
 
           scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
 
           const right = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
+
+          if (callRange) parser.invalidTargetRange = callRange;
 
           left = parser.finishNode(
             isPattern
@@ -5840,7 +6126,7 @@ function parseArrayExpressionOrPattern(
             (parser.destructible & DestructuringKind.Yield ? DestructuringKind.Yield : 0) |
             (parser.destructible & DestructuringKind.Await ? DestructuringKind.Await : 0);
         } else if (parser.getToken() === Token.Comma || parser.getToken() === Token.RightBracket) {
-          if (parser.assignable & AssignmentTargetKind.Invalid) {
+          if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
             destructible |= DestructuringKind.CannotDestruct;
           } else {
             scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
@@ -5859,7 +6145,8 @@ function parseArrayExpressionOrPattern(
           left = parseMemberOrUpdateExpression(parser, context, privateScope, left, inGroup, 0, tokenStart);
 
           if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBracket) {
-            if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
+            if (parser.getToken() !== Token.Assign || parser.assignable & AssignmentTargetKind.WebCompat)
+              destructible |= DestructuringKind.CannotDestruct;
             left = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, left);
           } else if (parser.getToken() !== Token.Assign) {
             destructible |=
@@ -5887,9 +6174,15 @@ function parseArrayExpressionOrPattern(
           }
         } else if (parser.destructible & DestructuringKind.HasToDestruct) {
           parser.report(Errors.InvalidDestructuringTarget);
+        } else if (parser.destructible & DestructuringKind.SeenProto) {
+          // A tail makes it an object literal that can't be a pattern any more, `[{__proto__: a, __proto__: b}.x]`
+          parser.report(Errors.DuplicateProto);
         } else {
           left = parseMemberOrUpdateExpression(parser, context, privateScope, left, inGroup, 0, tokenStart);
-          destructible = parser.assignable & AssignmentTargetKind.Invalid ? DestructuringKind.CannotDestruct : 0;
+          destructible =
+            parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)
+              ? DestructuringKind.CannotDestruct
+              : DestructuringKind.Assignable;
 
           if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBracket) {
             left = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, left);
@@ -5908,7 +6201,6 @@ function parseArrayExpressionOrPattern(
           privateScope,
           Token.RightBracket,
           kind,
-          0,
           inGroup,
           isPattern,
           origin,
@@ -5917,20 +6209,57 @@ function parseArrayExpressionOrPattern(
         if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBracket)
           parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
       } else {
-        left = parseLeftHandSideExpression(parser, context, privateScope, 1, 0, 1);
+        left = parseLeftHandSideExpression(
+          parser,
+          context,
+          privateScope,
+          1,
+          0,
+          1,
+          context & Context.DisallowIn ? 0 : 1,
+        );
 
         if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBracket) {
-          left = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, left);
-          if ((kind & (BindingKind.Empty | BindingKind.ArgumentList)) === 0 && token === Token.LeftParen)
+          // `[a + b] = c`, `[#x in o] = c`: only `=` keeps the element an assignment target
+          if (parser.getToken() !== Token.Assign || parser.assignable & AssignmentTargetKind.WebCompat)
             destructible |= DestructuringKind.CannotDestruct;
-        } else if (parser.assignable & AssignmentTargetKind.Invalid) {
+          left = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, left);
+          // `[(a) = 1]` is only valid as an assignment pattern
+          if (token === Token.LeftParen) {
+            destructible |=
+              kind & (BindingKind.Empty | BindingKind.ArgumentList)
+                ? DestructuringKind.Assignable
+                : DestructuringKind.CannotDestruct;
+          } else {
+            // `["s".x = 1] = c`: a member expression is only valid as an assignment target
+            destructible |= DestructuringKind.Assignable;
+          }
+        } else if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
           destructible |= DestructuringKind.CannotDestruct;
         } else if (token === Token.LeftParen) {
           destructible |=
             parser.assignable & AssignmentTargetKind.Simple && kind & (BindingKind.Empty | BindingKind.ArgumentList)
               ? DestructuringKind.Assignable
               : DestructuringKind.CannotDestruct;
+        } else {
+          // `["s".x] = c`, `[1..x] = c`: only valid as an assignment target
+          destructible |= DestructuringKind.Assignable;
         }
+      }
+
+      // An element can replace the flags of its own nested pattern, `[[a()].b] = c`,
+      // but not those of the elements before it, `[a(), [b].c] = d`
+      destructible |= previousDestructible;
+
+      if (
+        destructible & DestructuringKind.CannotDestruct &&
+        !(previousDestructible & DestructuringKind.CannotDestruct)
+      ) {
+        invalidTargetRange = invalidTargetRangeOf(parser, left, tokenStart);
+      }
+
+      if (destructible & DestructuringKind.HasToDestruct && !(previousDestructible & DestructuringKind.HasToDestruct)) {
+        shorthandInitRange = parser.shorthandInitRange;
       }
 
       elements.push(left);
@@ -5951,10 +6280,13 @@ function parseArrayExpressionOrPattern(
     start,
   );
 
+  parser.invalidTargetRange = invalidTargetRange;
+  parser.shorthandInitRange = shorthandInitRange;
+
   if (!skipInitializer && parser.getToken() & Token.IsAssignOp) {
     return parseArrayOrObjectAssignmentPattern(
       parser,
-      context,
+      outerContext,
       privateScope,
       destructible,
       inGroup,
@@ -5964,9 +6296,39 @@ function parseArrayExpressionOrPattern(
     );
   }
 
-  parser.destructible = destructible;
+  parser.destructible = destructible | outerAwaitYield;
 
   return node;
+}
+
+/**
+ * Range to report for an element of an array or object literal that can't be an
+ * assignment target. A nested array or object reports its own element instead,
+ * `[[a + b]] = c` and `[...[a + b]] = c` point at `a + b`, and an assignment to a
+ * call reports the call, `[f() = 1] = c` points at `f()`.
+ *
+ * @param parser Parser object
+ * @param node The element, or the value of a property
+ * @param start Start of the element or value
+ */
+function invalidTargetRangeOf(parser: Parser, node: any, start: Location): [Location, Location] {
+  const target = node.type === 'SpreadElement' || node.type === 'RestElement' ? node.argument : node;
+  if (
+    parser.invalidTargetRange &&
+    (target.type === 'ArrayExpression' ||
+      target.type === 'ArrayPattern' ||
+      target.type === 'ObjectExpression' ||
+      target.type === 'ObjectPattern' ||
+      // Only `[f() = 1] = c`, not `[(f() = 1)] = c`, `[...f() = 1] = c` or `[f() += 1] = c`
+      (target === node &&
+        target.type === 'AssignmentExpression' &&
+        target.operator === '=' &&
+        target.left.type === 'CallExpression' &&
+        parser.invalidTargetRange[0].index === start.index))
+  ) {
+    return parser.invalidTargetRange;
+  }
+  return [start, parser.startPosition];
 }
 
 /**
@@ -6000,7 +6362,13 @@ function parseArrayOrObjectAssignmentPattern(
 
   nextToken(parser, context | Context.AllowRegExp);
 
-  if (destructible & DestructuringKind.CannotDestruct) parser.report(Errors.CantAssignTo);
+  if (destructible & DestructuringKind.CannotDestruct) {
+    // `[a, b + c] = d`: point at `b + c`
+    if (parser.invalidTargetRange) {
+      throw new ParseError(parser.invalidTargetRange[0], parser.invalidTargetRange[1], Errors.CantAssignTo);
+    }
+    parser.report(Errors.CantAssignTo);
+  }
 
   if (!isPattern) reinterpretToPattern(parser, node);
 
@@ -6040,7 +6408,6 @@ function parseArrayOrObjectAssignmentPattern(
  * @param privateScope
  * @param closingToken
  * @param kind Binding kind
- * @param isAsync
  * @param isGroup
  * @param isPattern
  * @param origin Binding origin
@@ -6052,7 +6419,6 @@ function parseSpreadOrRestElement(
   privateScope: PrivateScope | undefined,
   closingToken: Token,
   kind: BindingKind,
-  isAsync: 0 | 1,
   inGroup: 0 | 1,
   isPattern: 0 | 1,
   origin: Origin = Origin.None,
@@ -6093,15 +6459,13 @@ function parseSpreadOrRestElement(
       argument = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, argument);
     }
 
-    if (parser.assignable & AssignmentTargetKind.Invalid) {
+    if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
       destructible |= DestructuringKind.CannotDestruct;
     } else if (token === closingToken || token === Token.Comma) {
       scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
     } else {
       destructible |= DestructuringKind.Assignable;
     }
-
-    destructible |= parser.destructible & DestructuringKind.Await ? DestructuringKind.Await : 0;
   } else if (token === closingToken) {
     parser.report(Errors.RestMissingArg);
   } else if (token & Token.IsPatternStart) {
@@ -6115,20 +6479,25 @@ function parseSpreadOrRestElement(
 
     if (token !== Token.Assign && token !== closingToken && token !== Token.Comma) {
       if (parser.destructible & DestructuringKind.HasToDestruct) parser.report(Errors.InvalidDestructuringTarget);
+      if (parser.destructible & DestructuringKind.SeenProto) parser.report(Errors.DuplicateProto);
+
+      // Without `=` the literal isn't a pattern, so it can't be the target of `+=`, `[...[b] += c]`
+      parser.assignable = AssignmentTargetKind.Invalid;
 
       argument = parseMemberOrUpdateExpression(parser, context, privateScope, argument, inGroup, 0, tokenStart);
 
       destructible |= parser.assignable & AssignmentTargetKind.Simple ? 0 : DestructuringKind.CannotDestruct;
 
       if ((parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp) {
-        if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
+        // A rest element can't have an initializer, so `[...{}.x = 1] = c` isn't a valid pattern
+        destructible |= DestructuringKind.CannotDestruct;
         argument = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, argument);
       } else {
         if ((parser.getToken() & Token.IsBinaryOp) === Token.IsBinaryOp) {
           argument = parseBinaryExpression(parser, context, privateScope, 1, tokenStart, 4, token, argument as any);
         }
         if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-          argument = parseConditionalExpression(parser, context, privateScope, argument as any, tokenStart);
+          argument = parseConditionalExpression(parser, context, privateScope, argument as any, tokenStart, inGroup);
         }
         destructible |=
           parser.assignable & AssignmentTargetKind.Simple
@@ -6136,17 +6505,27 @@ function parseSpreadOrRestElement(
             : DestructuringKind.CannotDestruct;
       }
     } else {
+      // An object rest argument can't be a pattern, but keep a shorthand initializer or a duplicate `__proto__` in it
+      // for the enclosing literal to report, `({...{a = 1}})`
       destructible |=
         closingToken === Token.RightBrace && token !== Token.Assign
-          ? DestructuringKind.CannotDestruct
+          ? DestructuringKind.CannotDestruct |
+            (parser.destructible & (DestructuringKind.HasToDestruct | DestructuringKind.SeenProto))
           : parser.destructible;
     }
   } else {
     destructible |= DestructuringKind.Assignable;
 
-    argument = parseLeftHandSideExpression(parser, context, privateScope, 1, inGroup, 1);
+    argument = parseLeftHandSideExpression(
+      parser,
+      context,
+      privateScope,
+      1,
+      inGroup,
+      1,
+      context & Context.DisallowIn ? 0 : 1,
+    );
 
-    const { tokenStart } = parser;
     const token = parser.getToken();
 
     if (token === Token.Assign) {
@@ -6168,7 +6547,7 @@ function parseSpreadOrRestElement(
           : DestructuringKind.CannotDestruct;
     }
 
-    parser.destructible = destructible;
+    parser.destructible = destructible | (parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield));
 
     if (parser.getToken() !== closingToken && parser.getToken() !== Token.Comma)
       parser.report(Errors.UnclosedSpreadElement);
@@ -6183,9 +6562,6 @@ function parseSpreadOrRestElement(
   }
 
   if (parser.getToken() !== closingToken) {
-    if (kind & BindingKind.ArgumentList)
-      destructible |= isAsync ? DestructuringKind.CannotDestruct : DestructuringKind.Assignable;
-
     if (consumeOpt(parser, context | Context.AllowRegExp, Token.Assign)) {
       if (destructible & DestructuringKind.CannotDestruct) parser.report(Errors.CantAssignTo);
 
@@ -6216,7 +6592,8 @@ function parseSpreadOrRestElement(
     }
   }
 
-  parser.destructible = destructible;
+  // Keep a `yield` or `await` in the argument for the enclosing arrow parameters, `(a = [...yield]) => {}`
+  parser.destructible = destructible | (parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield));
 
   return parser.finishNode(
     {
@@ -6277,7 +6654,8 @@ function parseMethodDefinition(
 
   const body = parseFunctionBody(
     parser,
-    (context & ~(Context.DisallowIn | Context.InSwitch | Context.InGlobal | Context.InStaticBlock)) |
+    (context &
+      ~(Context.DisallowIn | Context.InSwitch | Context.InGlobal | Context.InIteration | Context.InStaticBlock)) |
       Context.InMethodOrFunction |
       Context.InReturnContext,
     scope,
@@ -6369,6 +6747,10 @@ function parseObjectLiteral(
     parser.report(Errors.InvalidShorthandPropInit);
   }
 
+  // An array or object literal is only an assignment target as a destructuring pattern before `=`, which is
+  // handled above, so it can't be the operand of `++` or `--`.
+  if (expr.type === 'ObjectExpression') parser.assignable = AssignmentTargetKind.Invalid;
+
   return expr as ESTree.ObjectExpression;
 }
 
@@ -6437,18 +6819,29 @@ function parseObjectLiteralOrPattern(
    */
 
   const { tokenStart: start } = parser;
+  // Keep an outer `yield` or `await` for the enclosing arrow parameters, `(a = yield {}) => {}`
+  const outerAwaitYield = parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield);
 
   nextToken(parser, context);
 
   const properties: (ESTree.Property | ESTree.SpreadElement | ESTree.RestElement)[] = [];
   let destructible = DestructuringKind.None;
   let prototypeCount = 0;
+  let invalidTargetRange: [Location, Location] | null = null;
+  let shorthandInitRange: [Location, Location] | null = null;
 
+  // `in` is allowed inside the braces, but the right-hand side of `{a} = b` keeps the outer `[~In]`
+  const outerContext = context;
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   while (parser.getToken() !== Token.RightBrace) {
     const { tokenValue, tokenStart, currentLocation } = parser;
     const token = parser.getToken();
+    const previousDestructible = destructible;
+    // Start of the value in `key: value`, an error in the value is reported there
+    let valueStart = tokenStart;
+    parser.invalidTargetRange = null;
+    parser.shorthandInitRange = null;
 
     if (token === Token.Ellipsis) {
       properties.push(
@@ -6459,7 +6852,6 @@ function parseObjectLiteralOrPattern(
           privateScope,
           Token.RightBrace,
           kind,
-          0,
           inGroup,
           isPattern,
           origin,
@@ -6485,6 +6877,22 @@ function parseObjectLiteralOrPattern(
         ) {
           state |= PropertyKind.Shorthand;
 
+          // An escaped reserved word is not an identifier reference, so it can't
+          // be a shorthand property either, e.g. `"use strict"; ({ l\u0065t })`.
+          // Property names are scanned with escaped keywords allowed, so an escaped
+          // `yield` in a generator arrives as a plain identifier.
+          if (
+            token === Token.EscapedFutureReserved ||
+            (token & Token.IsEscaped && context & Context.InYieldContext && tokenValue === 'yield')
+          ) {
+            parser.report(Errors.InvalidEscapedKeyword);
+          }
+
+          // `{ arguments }` is a reference to `arguments`, so it has the same restriction
+          // in class field initializers and static blocks as a plain identifier
+          if (context & Context.InClass && !(context & Context.InMethodOrFunction) && tokenValue === 'arguments')
+            throw new ParseError(tokenStart, currentLocation, Errors.InvalidClassFieldArgEval);
+
           if (context & Context.Strict && (token & Token.IsEvalOrArguments) === Token.IsEvalOrArguments) {
             destructible |= DestructuringKind.CannotDestruct;
           } else {
@@ -6497,6 +6905,9 @@ function parseObjectLiteralOrPattern(
             destructible |= DestructuringKind.HasToDestruct;
 
             const right = parseExpression(parser, context, privateScope, 1, inGroup, parser.tokenStart);
+
+            // `a = 1` in `{a = 1}`, a for head reports it there, `for ({a = 1}.x of y)`
+            parser.shorthandInitRange = [tokenStart, parser.startPosition];
 
             destructible |=
               (parser.destructible & DestructuringKind.Yield ? DestructuringKind.Yield : 0) |
@@ -6518,6 +6929,7 @@ function parseObjectLiteralOrPattern(
           }
         } else if (consumeOpt(parser, context | Context.AllowRegExp, Token.Colon)) {
           const { tokenStart, currentLocation } = parser;
+          valueStart = tokenStart;
 
           if (tokenValue === '__proto__') prototypeCount++;
 
@@ -6534,7 +6946,7 @@ function parseObjectLiteralOrPattern(
             if (parser.getToken() === Token.Comma || parser.getToken() === Token.RightBrace) {
               if (token === Token.Assign || token === Token.RightBrace || token === Token.Comma) {
                 destructible |= parser.destructible & DestructuringKind.Await ? DestructuringKind.Await : 0;
-                if (parser.assignable & AssignmentTargetKind.Invalid) {
+                if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
                   destructible |= DestructuringKind.CannotDestruct;
                 } else if ((tokenAfterColon & Token.IsIdentifier) === Token.IsIdentifier) {
                   scope?.addVarOrBlock(context, valueAfterColon, kind, tokenStart, currentLocation, origin);
@@ -6546,7 +6958,7 @@ function parseObjectLiteralOrPattern(
                     : DestructuringKind.CannotDestruct;
               }
             } else if ((parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp) {
-              if (parser.assignable & AssignmentTargetKind.Invalid) {
+              if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
                 destructible |= DestructuringKind.CannotDestruct;
               } else if (token !== Token.Assign) {
                 destructible |= DestructuringKind.Assignable;
@@ -6560,7 +6972,7 @@ function parseObjectLiteralOrPattern(
                 value = parseBinaryExpression(parser, context, privateScope, 1, tokenStart, 4, token, value);
               }
               if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-                value = parseConditionalExpression(parser, context, privateScope, value, tokenStart);
+                value = parseConditionalExpression(parser, context, privateScope, value, tokenStart, inGroup);
               }
             }
           } else if ((parser.getToken() & Token.IsPatternStart) === Token.IsPatternStart) {
@@ -6600,6 +7012,8 @@ function parseObjectLiteralOrPattern(
               if (parser.assignable & AssignmentTargetKind.Invalid) destructible |= DestructuringKind.CannotDestruct;
             } else if (parser.destructible & DestructuringKind.HasToDestruct) {
               parser.report(Errors.InvalidDestructuringTarget);
+            } else if (parser.destructible & DestructuringKind.SeenProto) {
+              parser.report(Errors.DuplicateProto);
             } else {
               value = parseMemberOrUpdateExpression(
                 parser,
@@ -6611,7 +7025,10 @@ function parseObjectLiteralOrPattern(
                 tokenStart,
               );
 
-              destructible = parser.assignable & AssignmentTargetKind.Invalid ? DestructuringKind.CannotDestruct : 0;
+              destructible =
+                parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)
+                  ? DestructuringKind.CannotDestruct
+                  : DestructuringKind.Assignable;
 
               if ((parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp) {
                 value = parseAssignmentExpressionOrPattern(
@@ -6628,7 +7045,7 @@ function parseObjectLiteralOrPattern(
                   value = parseBinaryExpression(parser, context, privateScope, 1, tokenStart, 4, token, value);
                 }
                 if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart);
+                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart, inGroup);
                 }
                 destructible |=
                   parser.assignable & AssignmentTargetKind.Simple
@@ -6637,7 +7054,15 @@ function parseObjectLiteralOrPattern(
               }
             }
           } else {
-            value = parseLeftHandSideExpression(parser, context, privateScope, 1, inGroup, 1);
+            value = parseLeftHandSideExpression(
+              parser,
+              context,
+              privateScope,
+              1,
+              inGroup,
+              1,
+              context & Context.DisallowIn ? 0 : 1,
+            );
 
             destructible |=
               parser.assignable & AssignmentTargetKind.Simple
@@ -6649,7 +7074,10 @@ function parseObjectLiteralOrPattern(
             } else {
               value = parseMemberOrUpdateExpression(parser, context, privateScope, value, inGroup, 0, tokenStart);
 
-              destructible = parser.assignable & AssignmentTargetKind.Invalid ? DestructuringKind.CannotDestruct : 0;
+              destructible =
+                parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)
+                  ? DestructuringKind.CannotDestruct
+                  : DestructuringKind.Assignable;
 
               if (parser.getToken() !== Token.Comma && token !== Token.RightBrace) {
                 if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
@@ -6672,7 +7100,12 @@ function parseObjectLiteralOrPattern(
           destructible |= parser.assignable;
 
           value = parseMethodDefinition(parser, context, privateScope, state, inGroup, parser.tokenStart);
-        } else if (parser.getToken() & Token.IsIdentifier) {
+        } else if (
+          parser.getToken() & Token.IsIdentifier ||
+          // Escaped reserved keyword can be used as PropertyName which is NOT a Identifier
+          parser.getToken() === Token.EscapedReserved ||
+          parser.getToken() === Token.EscapedFutureReserved
+        ) {
           destructible |= DestructuringKind.CannotDestruct;
           if (token === Token.EscapedReserved) parser.report(Errors.InvalidEscapedKeyword);
           if (token === Token.AsyncKeyword) {
@@ -6708,7 +7141,11 @@ function parseObjectLiteralOrPattern(
           state |=
             PropertyKind.Generator | PropertyKind.Method | (token === Token.AsyncKeyword ? PropertyKind.Async : 0);
 
-          if (parser.getToken() & Token.IsIdentifier) {
+          if (
+            parser.getToken() & Token.IsIdentifier ||
+            parser.getToken() === Token.EscapedReserved ||
+            parser.getToken() === Token.EscapedFutureReserved
+          ) {
             key = parseIdentifier(parser, context);
           } else if ((parser.getToken() & Token.IsStringOrNumber) === Token.IsStringOrNumber) {
             key = parseLiteral(parser, context);
@@ -6745,6 +7182,7 @@ function parseObjectLiteralOrPattern(
           consume(parser, context | Context.AllowRegExp, Token.Colon);
 
           const { tokenStart } = parser;
+          valueStart = tokenStart;
 
           if (tokenValue === '__proto__') prototypeCount++;
 
@@ -6758,7 +7196,7 @@ function parseObjectLiteralOrPattern(
 
             if (parser.getToken() === Token.Comma || parser.getToken() === Token.RightBrace) {
               if (token === Token.Assign || token === Token.RightBrace || token === Token.Comma) {
-                if (parser.assignable & AssignmentTargetKind.Invalid) {
+                if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
                   destructible |= DestructuringKind.CannotDestruct;
                 } else {
                   scope?.addVarOrBlock(context, valueAfterColon, kind, start, currentLocation, origin);
@@ -6770,7 +7208,13 @@ function parseObjectLiteralOrPattern(
                     : DestructuringKind.CannotDestruct;
               }
             } else if (parser.getToken() === Token.Assign) {
-              if (parser.assignable & AssignmentTargetKind.Invalid) destructible |= DestructuringKind.CannotDestruct;
+              if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
+                destructible |= DestructuringKind.CannotDestruct;
+              } else if (token !== Token.Assign) {
+                destructible |= DestructuringKind.Assignable;
+              } else {
+                scope?.addVarOrBlock(context, valueAfterColon, kind, start, currentLocation, origin);
+              }
               value = parseAssignmentExpression(parser, context, privateScope, inGroup, isPattern, tokenStart, value);
             } else {
               destructible |= DestructuringKind.CannotDestruct;
@@ -6814,6 +7258,8 @@ function parseObjectLiteralOrPattern(
                 destructible |= DestructuringKind.CannotDestruct;
               }
             } else if ((parser.destructible & DestructuringKind.HasToDestruct) !== DestructuringKind.HasToDestruct) {
+              if (parser.destructible & DestructuringKind.SeenProto) parser.report(Errors.DuplicateProto);
+
               value = parseMemberOrUpdateExpression(
                 parser,
                 context,
@@ -6823,7 +7269,10 @@ function parseObjectLiteralOrPattern(
                 0,
                 tokenStart,
               );
-              destructible = parser.assignable & AssignmentTargetKind.Invalid ? DestructuringKind.CannotDestruct : 0;
+              destructible =
+                parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)
+                  ? DestructuringKind.CannotDestruct
+                  : DestructuringKind.Assignable;
 
               if ((parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp) {
                 value = parseAssignmentExpressionOrPattern(
@@ -6840,7 +7289,7 @@ function parseObjectLiteralOrPattern(
                   value = parseBinaryExpression(parser, context, privateScope, 1, tokenStart, 4, token, value);
                 }
                 if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart);
+                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart, inGroup);
                 }
                 destructible |=
                   parser.assignable & AssignmentTargetKind.Simple
@@ -6849,7 +7298,15 @@ function parseObjectLiteralOrPattern(
               }
             }
           } else {
-            value = parseLeftHandSideExpression(parser, context, privateScope, 1, 0, 1);
+            value = parseLeftHandSideExpression(
+              parser,
+              context,
+              privateScope,
+              1,
+              0,
+              1,
+              context & Context.DisallowIn ? 0 : 1,
+            );
 
             destructible |=
               parser.assignable & AssignmentTargetKind.Simple
@@ -6863,7 +7320,10 @@ function parseObjectLiteralOrPattern(
             } else {
               value = parseMemberOrUpdateExpression(parser, context, privateScope, value, inGroup, 0, tokenStart);
 
-              destructible = parser.assignable & AssignmentTargetKind.Simple ? 0 : DestructuringKind.CannotDestruct;
+              destructible =
+                parser.assignable & AssignmentTargetKind.Simple
+                  ? DestructuringKind.Assignable
+                  : DestructuringKind.CannotDestruct;
 
               if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBrace) {
                 if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
@@ -6889,6 +7349,7 @@ function parseObjectLiteralOrPattern(
           nextToken(parser, context | Context.AllowRegExp); // skip ':'
 
           const { tokenStart, tokenValue, currentLocation } = parser;
+          valueStart = tokenStart;
           const tokenAfterColon = parser.getToken();
 
           if (parser.getToken() & Token.IsIdentifier) {
@@ -6905,6 +7366,13 @@ function parseObjectLiteralOrPattern(
                     ? 0
                     : DestructuringKind.Assignable
                   : DestructuringKind.CannotDestruct;
+              if (
+                parser.assignable & AssignmentTargetKind.Simple &&
+                token === Token.Assign &&
+                (tokenAfterColon & Token.IsIdentifier) === Token.IsIdentifier
+              ) {
+                scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
+              }
               value = parseAssignmentExpressionOrPattern(
                 parser,
                 context,
@@ -6916,7 +7384,7 @@ function parseObjectLiteralOrPattern(
               );
             } else if (parser.getToken() === Token.Comma || parser.getToken() === Token.RightBrace) {
               if (token === Token.Assign || token === Token.RightBrace || token === Token.Comma) {
-                if (parser.assignable & AssignmentTargetKind.Invalid) {
+                if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
                   destructible |= DestructuringKind.CannotDestruct;
                 } else if ((tokenAfterColon & Token.IsIdentifier) === Token.IsIdentifier) {
                   scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
@@ -6968,6 +7436,8 @@ function parseObjectLiteralOrPattern(
               if (parser.assignable & AssignmentTargetKind.Invalid) destructible |= DestructuringKind.CannotDestruct;
             } else if (destructible & DestructuringKind.HasToDestruct) {
               parser.report(Errors.InvalidShorthandPropInit);
+            } else if (destructible & DestructuringKind.SeenProto) {
+              parser.report(Errors.DuplicateProto);
             } else {
               value = parseMemberOrUpdateExpression(
                 parser,
@@ -6980,7 +7450,9 @@ function parseObjectLiteralOrPattern(
               );
 
               destructible =
-                parser.assignable & AssignmentTargetKind.Invalid ? destructible | DestructuringKind.CannotDestruct : 0;
+                parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)
+                  ? destructible | DestructuringKind.CannotDestruct
+                  : DestructuringKind.Assignable;
 
               if ((parser.getToken() & Token.IsAssignOp) === Token.IsAssignOp) {
                 if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
@@ -6998,7 +7470,7 @@ function parseObjectLiteralOrPattern(
                   value = parseBinaryExpression(parser, context, privateScope, 1, tokenStart, 4, token, value);
                 }
                 if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart);
+                  value = parseConditionalExpression(parser, context, privateScope, value, tokenStart, inGroup);
                 }
                 destructible |=
                   parser.assignable & AssignmentTargetKind.Simple
@@ -7007,7 +7479,15 @@ function parseObjectLiteralOrPattern(
               }
             }
           } else {
-            value = parseLeftHandSideExpression(parser, context, privateScope, 1, 0, 1);
+            value = parseLeftHandSideExpression(
+              parser,
+              context,
+              privateScope,
+              1,
+              0,
+              1,
+              context & Context.DisallowIn ? 0 : 1,
+            );
 
             destructible |=
               parser.assignable & AssignmentTargetKind.Simple
@@ -7019,7 +7499,10 @@ function parseObjectLiteralOrPattern(
             } else {
               value = parseMemberOrUpdateExpression(parser, context, privateScope, value, inGroup, 0, tokenStart);
 
-              destructible = parser.assignable & AssignmentTargetKind.Simple ? 0 : DestructuringKind.CannotDestruct;
+              destructible =
+                parser.assignable & AssignmentTargetKind.Simple
+                  ? DestructuringKind.Assignable
+                  : DestructuringKind.CannotDestruct;
 
               if (parser.getToken() !== Token.Comma && parser.getToken() !== Token.RightBrace) {
                 if (parser.getToken() !== Token.Assign) destructible |= DestructuringKind.CannotDestruct;
@@ -7041,7 +7524,11 @@ function parseObjectLiteralOrPattern(
 
         state |= PropertyKind.Generator;
 
-        if (parser.getToken() & Token.IsIdentifier) {
+        if (
+          parser.getToken() & Token.IsIdentifier ||
+          parser.getToken() === Token.EscapedReserved ||
+          parser.getToken() === Token.EscapedFutureReserved
+        ) {
           const token = parser.getToken();
 
           key = parseIdentifier(parser, context);
@@ -7080,7 +7567,7 @@ function parseObjectLiteralOrPattern(
         parser.report(Errors.UnexpectedToken, KeywordDescTable[token & Token.Type]);
       }
 
-      destructible |= parser.destructible & DestructuringKind.Await ? DestructuringKind.Await : 0;
+      destructible |= parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield);
 
       parser.destructible = destructible;
 
@@ -7100,7 +7587,21 @@ function parseObjectLiteralOrPattern(
       );
     }
 
-    destructible |= parser.destructible;
+    destructible |= previousDestructible | parser.destructible;
+
+    if (destructible & DestructuringKind.CannotDestruct && !(previousDestructible & DestructuringKind.CannotDestruct)) {
+      const property = properties[properties.length - 1];
+      invalidTargetRange = invalidTargetRangeOf(
+        parser,
+        property.type === 'Property' ? property.value : property,
+        valueStart,
+      );
+    }
+
+    if (destructible & DestructuringKind.HasToDestruct && !(previousDestructible & DestructuringKind.HasToDestruct)) {
+      shorthandInitRange = parser.shorthandInitRange;
+    }
+
     if (parser.getToken() !== Token.Comma) break;
     nextToken(parser, context);
   }
@@ -7117,10 +7618,13 @@ function parseObjectLiteralOrPattern(
     start,
   );
 
+  parser.invalidTargetRange = invalidTargetRange;
+  parser.shorthandInitRange = shorthandInitRange;
+
   if (!skipInitializer && parser.getToken() & Token.IsAssignOp) {
     return parseArrayOrObjectAssignmentPattern(
       parser,
-      context,
+      outerContext,
       privateScope,
       destructible,
       inGroup,
@@ -7130,7 +7634,7 @@ function parseObjectLiteralOrPattern(
     );
   }
 
-  parser.destructible = destructible;
+  parser.destructible = destructible | outerAwaitYield;
 
   return node;
 }
@@ -7162,8 +7666,6 @@ function parseMethodFormals(
 
   parser.flags = (parser.flags | Flags.NonSimpleParameterList) ^ Flags.NonSimpleParameterList;
   parser.strictReservedRange = null;
-  parser.firstAwaitLocation = null;
-  parser.firstYieldLocation = null;
 
   if (parser.getToken() === Token.RightParen) {
     if (kind & PropertyKind.Setter) {
@@ -7172,6 +7674,15 @@ function parseMethodFormals(
     nextToken(parser, context);
     return params;
   }
+
+  // Parameters are behind the function boundary. Yield/await recorded while parsing them
+  // belong to this function, not to an enclosing arrow parameter list.
+  const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
+  const previousFirstAwaitLocation = parser.firstAwaitLocation;
+  const previousFirstYieldLocation = parser.firstYieldLocation;
+  parser.destructible &= ~(DestructuringKind.Yield | DestructuringKind.Await);
+  parser.firstAwaitLocation = null;
+  parser.firstYieldLocation = null;
 
   if (kind & PropertyKind.Getter) {
     parser.report(Errors.AccessorWrongArgs, 'Getter', 'no', 's');
@@ -7201,14 +7712,14 @@ function parseMethodFormals(
         }
       }
 
-      left = parseAndClassifyIdentifier(parser, context, scope, kind | BindingKind.ArgumentList);
+      left = parseAndClassifyIdentifier(parser, context, scope, type);
     } else {
       if (parser.getToken() === Token.LeftBrace) {
         left = parseObjectLiteralOrPattern(parser, context, scope, privateScope, 1, inGroup, 1, type);
       } else if (parser.getToken() === Token.LeftBracket) {
         left = parseArrayExpressionOrPattern(parser, context, scope, privateScope, 1, inGroup, 1, type);
       } else if (parser.getToken() === Token.Ellipsis) {
-        left = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, type, 0, inGroup, 1);
+        left = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, type, inGroup, 1);
       }
 
       isNonSimpleParameterList = 1;
@@ -7251,6 +7762,11 @@ function parseMethodFormals(
 
   scope?.reportScopeError();
   if (isNonSimpleParameterList) parser.flags |= Flags.NonSimpleParameterList;
+
+  parser.destructible =
+    (parser.destructible & ~(DestructuringKind.Yield | DestructuringKind.Await)) | previousAwaitYield;
+  parser.firstAwaitLocation = previousFirstAwaitLocation;
+  parser.firstYieldLocation = previousFirstYieldLocation;
 
   consume(parser, context, Token.RightParen);
 
@@ -7308,16 +7824,19 @@ function parseParenthesizedExpression(
 
   const parenthesesStart = parser.tokenStart;
 
-  nextToken(parser, context | Context.AllowRegExp | Context.AllowEscapedKeyword);
+  nextToken(parser, context | Context.AllowRegExp);
 
   const scope = parser.createScopeIfLexical()?.createChildScope(ScopeKind.ArrowParams);
 
+  // `in` is allowed inside the parentheses, but an arrow body is `ConciseBody[?In]`
+  // and keeps the outer `[~In]`, as in `for (() => a in b;;);`
+  const arrowContext = context;
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   if (consumeOpt(parser, context, Token.RightParen)) {
     // Not valid expression syntax, but this is valid in an arrow function
     // with no params: `() => body`.
-    return parseParenthesizedArrow(parser, context, scope, privateScope, [], canAssign, 0, start, origin);
+    return parseParenthesizedArrow(parser, arrowContext, scope, privateScope, [], canAssign, 0, start, origin);
   }
 
   let destructible = DestructuringKind.None;
@@ -7355,13 +7874,14 @@ function parseParenthesizedExpression(
       expr = parsePrimaryExpression(parser, context, privateScope, kind, 0, 1, 1, 1, tokenStart, Origin.None);
 
       if (parser.getToken() === Token.RightParen || parser.getToken() === Token.Comma) {
-        if (parser.assignable & AssignmentTargetKind.Invalid) {
+        if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
           destructible |= DestructuringKind.CannotDestruct;
           isNonSimpleParameterList = 1;
         }
       } else {
         if (parser.getToken() === Token.Assign) {
           isNonSimpleParameterList = 1;
+          if (parser.assignable & AssignmentTargetKind.WebCompat) destructible |= DestructuringKind.CannotDestruct;
         } else {
           destructible |= DestructuringKind.CannotDestruct;
         }
@@ -7372,29 +7892,14 @@ function parseParenthesizedExpression(
           expr = parseAssignmentExpression(parser, context, privateScope, 1, 0, tokenStart, expr);
         }
       }
+
+      // `(a = yield, {b}) => 1`: a later pattern resets parser.destructible
+      destructible |= parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield);
     } else if ((token & Token.IsPatternStart) === Token.IsPatternStart) {
       expr =
         token === Token.LeftBrace
-          ? parseObjectLiteralOrPattern(
-              parser,
-              context | Context.AllowEscapedKeyword,
-              scope,
-              privateScope,
-              0,
-              1,
-              0,
-              kind,
-            )
-          : parseArrayExpressionOrPattern(
-              parser,
-              context | Context.AllowEscapedKeyword,
-              scope,
-              privateScope,
-              0,
-              1,
-              0,
-              kind,
-            );
+          ? parseObjectLiteralOrPattern(parser, context, scope, privateScope, 0, 1, 0, kind)
+          : parseArrayExpressionOrPattern(parser, context, scope, privateScope, 0, 1, 0, kind);
 
       destructible |= parser.destructible;
 
@@ -7422,7 +7927,7 @@ function parseParenthesizedExpression(
         }
       }
     } else if (token === Token.Ellipsis) {
-      expr = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, 0, 1, 0);
+      expr = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, 1, 0);
 
       if (parser.destructible & DestructuringKind.CannotDestruct) parser.report(Errors.InvalidRestArg);
 
@@ -7431,9 +7936,14 @@ function parseParenthesizedExpression(
       if (isSequence && (parser.getToken() === Token.RightParen || parser.getToken() === Token.Comma)) {
         expressions.push(expr);
       }
-      destructible |= DestructuringKind.HasToDestruct;
+      // A rest parameter can't be a member expression, keep `Assignable` for the `=>` check, `(...a.b) => 1`
+      destructible |= (parser.destructible & DestructuringKind.Assignable) | DestructuringKind.HasToDestruct;
       break;
     } else {
+      // Not arrow parameters any more, so an earlier object literal is an expression, `({a = 1}, 2)`
+      if (destructible & DestructuringKind.SeenProto) parser.report(Errors.DuplicateProto);
+      if (destructible & DestructuringKind.HasToDestruct) parser.report(Errors.InvalidShorthandPropInit);
+
       destructible |= DestructuringKind.CannotDestruct;
 
       expr = parseExpression(parser, context, privateScope, 1, 1, tokenStart);
@@ -7467,7 +7977,8 @@ function parseParenthesizedExpression(
 
       consume(parser, context, Token.RightParen);
 
-      parser.destructible = destructible | previousAwaitYield;
+      parser.destructible =
+        destructible | (parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield)) | previousAwaitYield;
 
       if (previousFirstAwaitLocation) {
         parser.firstAwaitLocation = previousFirstAwaitLocation;
@@ -7551,7 +8062,7 @@ function parseParenthesizedExpression(
 
     return parseParenthesizedArrow(
       parser,
-      context,
+      arrowContext,
       scope,
       privateScope,
       isSequence ? expressions : [expr],
@@ -7603,6 +8114,7 @@ function parseIdentifierOrArrow(
   context: Context,
   privateScope: PrivateScope | undefined,
   allowRegExp: 0 | 1 = 0,
+  canAssign: 0 | 1 = 1,
 ): ESTree.Identifier | ESTree.ArrowFunctionExpression {
   const { tokenValue, tokenStart, currentLocation } = parser;
 
@@ -7618,6 +8130,7 @@ function parseIdentifierOrArrow(
   const expr = parseIdentifier(parser, context, allowRegExp);
   parser.assignable = AssignmentTargetKind.Simple;
   if (parser.getToken() === Token.Arrow) {
+    if (!canAssign) parser.report(Errors.InvalidAssignmentTarget);
     const scope = parser.options.lexical
       ? createArrowHeadParsingScope(parser, context, tokenValue, tokenStart, currentLocation)
       : undefined;
@@ -7745,8 +8258,9 @@ function parseArrowFunctionExpression(
 
   consume(parser, context | Context.AllowRegExp, Token.Arrow);
 
+  // An arrow body is a function body: top-level `await` (`Context.InGlobal`) does not reach into it
   const modifierFlags =
-    Context.InYieldContext | Context.InAwaitContext | Context.InArgumentList | Context.InStaticBlock;
+    Context.InYieldContext | Context.InAwaitContext | Context.InArgumentList | Context.InStaticBlock | Context.InGlobal;
 
   context = ((context | modifierFlags) ^ modifierFlags) | (isAsync ? Context.InAwaitContext : 0);
 
@@ -7761,12 +8275,44 @@ function parseArrowFunctionExpression(
       (parser.flags | Flags.StrictEvalArguments | Flags.HasStrictReserved | Flags.Octal | Flags.EightAndNine) ^
       (Flags.StrictEvalArguments | Flags.HasStrictReserved | Flags.Octal | Flags.EightAndNine);
 
+    // An arrow body is a function boundary. Yield/await recorded while parsing it
+    // belong to this body, not to an enclosing parameter list.
+    const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
+    const previousFirstAwaitLocation = parser.firstAwaitLocation;
+    const previousFirstYieldLocation = parser.firstYieldLocation;
+    parser.destructible &= ~(DestructuringKind.Yield | DestructuringKind.Await);
+    parser.firstAwaitLocation = null;
+    parser.firstYieldLocation = null;
+
     // Single-expression body
     body = parseExpression(parser, context, privateScope, 1, 0, parser.tokenStart);
+
+    parser.destructible =
+      (parser.destructible & ~(DestructuringKind.Yield | DestructuringKind.Await)) | previousAwaitYield;
+    parser.firstAwaitLocation = previousFirstAwaitLocation;
+    parser.firstYieldLocation = previousFirstYieldLocation;
+
+    // A concise body also completes the arrow, so the next token can not extend it.
+    parser.noContinuationAt = parser.tokenIndex;
   } else {
     scope = scope?.createChildScope(ScopeKind.FunctionBody);
 
-    const modifierFlags = Context.InSwitch | Context.DisallowIn | Context.InGlobal;
+    // The flags can still hold what an enclosing parameter list set, as in
+    // `function f(eval, a = () => { 'use strict' }) {}`, so take them from this
+    // arrow's own parameters. Only a simple list (all identifiers) can be strict.
+    let strictFlags = 0;
+    for (const param of params) {
+      if (param.type !== 'Identifier') continue;
+      const token = descKeywordTable.get(param.name) ?? 0;
+      if ((token & Token.IsEvalOrArguments) === Token.IsEvalOrArguments) strictFlags |= Flags.StrictEvalArguments;
+      else if ((token & Token.FutureReserved) === Token.FutureReserved) strictFlags |= Flags.HasStrictReserved;
+    }
+    parser.flags = (parser.flags & ~(Flags.StrictEvalArguments | Flags.HasStrictReserved)) | strictFlags;
+    if (parser.strictReservedRange && parser.strictReservedRange[0].index < start.index) {
+      parser.strictReservedRange = null;
+    }
+
+    const modifierFlags = Context.InSwitch | Context.InIteration | Context.DisallowIn | Context.InGlobal;
 
     body = parseFunctionBody(
       parser,
@@ -7778,33 +8324,47 @@ function parseArrowFunctionExpression(
       Origin.Arrow,
     );
 
+    // An unparenthesized arrow function is a complete AssignmentExpression, so a member
+    // access, call, tagged template or binary operator on the same line is an error
+    // (`x = () => {}(a)`, `x = () => {} + 1`). After a line break such a token can only
+    // start a new statement through ASI (`x = () => {}\n+1` is `x = () => {}; +1`), so
+    // record it and stop the member and binary parsers before it.
     switch (parser.getToken()) {
       case Token.LeftBracket:
-        if ((parser.flags & Flags.NewLine) === 0) {
-          parser.report(Errors.InvalidInvokedBlockBodyArrow);
-        }
-        parser.flags |= Flags.DisallowInvoke;
-        break;
-      case Token.Period:
-      case Token.TemplateSpan:
-      case Token.QuestionMark:
-        parser.report(Errors.InvalidAccessedBlockBodyArrow);
       case Token.LeftParen:
         if ((parser.flags & Flags.NewLine) === 0) {
           parser.report(Errors.InvalidInvokedBlockBodyArrow);
         }
-        parser.flags |= Flags.DisallowCall;
+        parser.noContinuationAt = parser.tokenIndex;
+        break;
+      case Token.Period:
+      case Token.QuestionMarkPeriod:
+      case Token.TemplateSpan:
+      case Token.TemplateContinuation:
+        if ((parser.flags & Flags.NewLine) === 0) {
+          parser.report(Errors.InvalidAccessedBlockBodyArrow);
+        }
+        parser.noContinuationAt = parser.tokenIndex;
+        break;
+      case Token.QuestionMark:
+        // A `?` can not start a new statement, so it is an error with and without a line break.
+        parser.report(Errors.InvalidAccessedBlockBodyArrow);
         break;
       default: // ignore
     }
-    if ((parser.getToken() & Token.IsBinaryOp) === Token.IsBinaryOp && (parser.flags & Flags.NewLine) === 0) {
+    if ((parser.getToken() & Token.IsBinaryOp) === Token.IsBinaryOp) {
       if (parser.getToken() !== Token.InKeyword || origin !== Origin.ForStatement) {
         // for (var a = () => {} in b); will be handled later in parseVariableDeclaration.
-        parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
+        if ((parser.flags & Flags.NewLine) === 0) {
+          parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
+        }
+        parser.noContinuationAt = parser.tokenIndex;
       }
     }
 
-    if ((parser.getToken() & Token.IsUpdateOp) === Token.IsUpdateOp) parser.report(Errors.InvalidArrowPostfix);
+    if ((parser.getToken() & Token.IsUpdateOp) === Token.IsUpdateOp && (parser.flags & Flags.NewLine) === 0) {
+      parser.report(Errors.InvalidArrowPostfix);
+    }
   }
 
   parser.assignable = AssignmentTargetKind.Invalid;
@@ -7863,14 +8423,29 @@ function parseFormalParametersOrFormalList(
    */
   consume(parser, context, Token.LeftParen);
 
-  parser.flags = (parser.flags | Flags.NonSimpleParameterList) ^ Flags.NonSimpleParameterList;
+  // Parameter defaults already have the function's own `arguments` binding.
+  // An arrow inside a default inherits it even after leaving the parameter list context.
+  context |= Context.InMethodOrFunction;
+
+  // Drop what the parameters of an enclosing function left behind, so that
+  // `function f(eval, a = function() { 'use strict' }) {}` checks only the inner list
+  parser.flags =
+    (parser.flags | Flags.NonSimpleParameterList | Flags.StrictEvalArguments | Flags.HasStrictReserved) ^
+    (Flags.NonSimpleParameterList | Flags.StrictEvalArguments | Flags.HasStrictReserved);
   parser.strictReservedRange = null;
-  parser.firstAwaitLocation = null;
-  parser.firstYieldLocation = null;
 
   const params: ESTree.Parameter[] = [];
 
   if (consumeOpt(parser, context, Token.RightParen)) return params;
+
+  // Parameters are behind the function boundary. Yield/await recorded while parsing them
+  // belong to this function, not to an enclosing arrow parameter list.
+  const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
+  const previousFirstAwaitLocation = parser.firstAwaitLocation;
+  const previousFirstYieldLocation = parser.firstYieldLocation;
+  parser.destructible &= ~(DestructuringKind.Yield | DestructuringKind.Await);
+  parser.firstAwaitLocation = null;
+  parser.firstYieldLocation = null;
 
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
@@ -7900,7 +8475,7 @@ function parseFormalParametersOrFormalList(
       } else if (token === Token.LeftBracket) {
         left = parseArrayExpressionOrPattern(parser, context, scope, privateScope, 1, inGroup, 1, kind);
       } else if (token === Token.Ellipsis) {
-        left = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, 0, inGroup, 1);
+        left = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, inGroup, 1);
       } else {
         parser.report(Errors.UnexpectedToken, KeywordDescTable[token & Token.Type]);
       }
@@ -7943,6 +8518,11 @@ function parseFormalParametersOrFormalList(
   if (isNonSimpleParameterList || context & Context.Strict) {
     scope?.reportScopeError();
   }
+
+  parser.destructible =
+    (parser.destructible & ~(DestructuringKind.Yield | DestructuringKind.Await)) | previousAwaitYield;
+  parser.firstAwaitLocation = previousFirstAwaitLocation;
+  parser.firstYieldLocation = previousFirstYieldLocation;
 
   consume(parser, context, Token.RightParen);
 
@@ -8038,7 +8618,7 @@ function parseMemberExpressionNoCall(
             tag: expr,
             quasi:
               parser.getToken() === Token.TemplateContinuation
-                ? parseTemplate(parser, context | Context.TaggedTemplate, privateScope)
+                ? parseTemplate(parser, context | Context.TaggedTemplate, privateScope, inGroup)
                 : parseTemplateLiteral(parser, context | Context.TaggedTemplate),
           },
           start,
@@ -8106,20 +8686,29 @@ function parseNewExpression(
 
   const expr = parsePrimaryExpression(parser, context, privateScope, BindingKind.Empty, 1, 0, inGroup, 1, tokenStart);
 
-  context = (context | Context.DisallowIn) ^ Context.DisallowIn;
+  // `new super()` is invalid, a super call is not a MemberExpression.
+  if (expr.type === 'Super' && parser.getToken() === Token.LeftParen) {
+    throw new ParseError(tokenStart, parser.startPosition, Errors.UnexpectedToken, 'super');
+  }
 
-  if (parser.getToken() === Token.QuestionMarkPeriod) parser.report(Errors.OptionalChainingNoNew);
+  context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   // NewExpression without arguments.
   const callee = parseMemberExpressionNoCall(parser, context, privateScope, expr, inGroup, tokenStart);
 
+  // `new a?.b`, `new a.b?.c` and `new a[0]?.b` are invalid; an optional chain needs arguments first.
+  if (parser.getToken() === Token.QuestionMarkPeriod) parser.report(Errors.OptionalChainingNoNew);
+
+  const args = parser.getToken() === Token.LeftParen ? parseArguments(parser, context, privateScope, inGroup) : [];
+
+  // Set after the arguments, which leave the last argument's kind, `new f(a) = 1`
   parser.assignable = AssignmentTargetKind.Invalid;
 
   return parser.finishNode<ESTree.NewExpression>(
     {
       type: 'NewExpression',
       callee,
-      arguments: parser.getToken() === Token.LeftParen ? parseArguments(parser, context, privateScope, inGroup) : [],
+      arguments: args,
     },
     start,
   );
@@ -8226,6 +8815,10 @@ function parseAsyncArrowOrCallExpression(
 ): ESTree.CallExpression | ESTree.ArrowFunctionExpression {
   nextToken(parser, context | Context.AllowRegExp);
 
+  // Like `parseParenthesizedExpression`, don't keep the flag from an earlier arrow with an
+  // expression body, `(a = 1) => 1; async () => { "use strict" }`
+  parser.flags &= ~Flags.NonSimpleParameterList;
+
   const scope = parser.createScopeIfLexical()?.createChildScope(ScopeKind.ArrowParams);
 
   const previousFirstAwaitLocation = parser.firstAwaitLocation;
@@ -8233,12 +8826,16 @@ function parseAsyncArrowOrCallExpression(
   const previousFirstYieldLocation = parser.firstYieldLocation;
   parser.firstYieldLocation = null;
 
+  // Like `parseParenthesizedExpression`, the arrow body keeps the outer `[~In]`
+  const arrowContext = context;
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   if (consumeOpt(parser, context, Token.RightParen)) {
     if (parser.getToken() === Token.Arrow) {
       if (flags & Flags.NewLine) parser.report(Errors.InvalidLineBreak);
-      return parseParenthesizedArrow(parser, context, scope, privateScope, [], canAssign, 1, start);
+      if (previousFirstAwaitLocation) parser.firstAwaitLocation = previousFirstAwaitLocation;
+      if (previousFirstYieldLocation) parser.firstYieldLocation = previousFirstYieldLocation;
+      return parseParenthesizedArrow(parser, arrowContext, scope, privateScope, [], canAssign, 1, start);
     }
 
     if (!(context & Context.Strict) && parser.options.webcompat) {
@@ -8265,6 +8862,9 @@ function parseAsyncArrowOrCallExpression(
   let expr: ESTree.Expression | ESTree.SpreadElement | ESTree.RestElement;
   let isNonSimpleParameterList: 0 | 1 = 0;
 
+  // Like `parseParenthesizedExpression`, keep an outer `yield` or `await` for the enclosing
+  // arrow parameters, `(a = yield async (b) => 1) => {}`
+  const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
   parser.destructible =
     (parser.destructible | DestructuringKind.Yield | DestructuringKind.Await) ^
     (DestructuringKind.Yield | DestructuringKind.Await);
@@ -8290,13 +8890,14 @@ function parseAsyncArrowOrCallExpression(
       expr = parsePrimaryExpression(parser, context, privateScope, kind, 0, 1, 1, 1, tokenStart);
 
       if (parser.getToken() === Token.RightParen || parser.getToken() === Token.Comma) {
-        if (parser.assignable & AssignmentTargetKind.Invalid) {
+        if (parser.assignable & (AssignmentTargetKind.Invalid | AssignmentTargetKind.WebCompat)) {
           destructible |= DestructuringKind.CannotDestruct;
           isNonSimpleParameterList = 1;
         }
       } else {
         if (parser.getToken() === Token.Assign) {
           isNonSimpleParameterList = 1;
+          if (parser.assignable & AssignmentTargetKind.WebCompat) destructible |= DestructuringKind.CannotDestruct;
         } else {
           destructible |= DestructuringKind.CannotDestruct;
         }
@@ -8315,6 +8916,9 @@ function parseAsyncArrowOrCallExpression(
           expr = parseAssignmentExpression(parser, context, privateScope, 1, 0, tokenStart, expr as ESTree.Expression);
         }
       }
+
+      // `async (a = yield, {b}) => 1`: a later pattern resets parser.destructible
+      destructible |= parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield);
     } else if (token & Token.IsPatternStart) {
       expr = (
         token === Token.LeftBrace
@@ -8329,40 +8933,54 @@ function parseAsyncArrowOrCallExpression(
       if (parser.getToken() !== Token.RightParen && parser.getToken() !== Token.Comma) {
         if (destructible & DestructuringKind.HasToDestruct) parser.report(Errors.InvalidPatternTail);
 
-        expr = parseMemberOrUpdateExpression(parser, context, privateScope, expr, 0, 0, tokenStart);
+        // Like an identifier argument, keep an `await` or `yield` in the tail for an enclosing arrow,
+        // `async (a = async({}[await])) => 1`
+        expr = parseMemberOrUpdateExpression(parser, context, privateScope, expr, /* inGroup */ 1, 0, tokenStart);
 
         destructible |= DestructuringKind.CannotDestruct;
 
-        if ((parser.getToken() & Token.IsBinaryOp) === Token.IsBinaryOp) {
-          expr = parseBinaryExpression(parser, context, privateScope, 1, start, 4, token, expr as ESTree.Expression);
-        }
-        if (consumeOpt(parser, context | Context.AllowRegExp, Token.QuestionMark)) {
-          expr = parseConditionalExpression(parser, context, privateScope, expr as ESTree.Expression, start);
-        }
+        // Like `parseParenthesizedExpression`, the rest is an assignment expression, `async({}.a = 1)`
+        expr = parseAssignmentExpression(parser, context, privateScope, 1, 0, tokenStart, expr as ESTree.Expression);
       }
     } else if (token === Token.Ellipsis) {
-      expr = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, 1, 1, 0);
+      expr = parseSpreadOrRestElement(parser, context, scope, privateScope, Token.RightParen, kind, 1, 0);
 
       destructible |=
         (parser.getToken() === Token.RightParen ? 0 : DestructuringKind.CannotDestruct) | parser.destructible;
 
       isNonSimpleParameterList = 1;
     } else {
-      expr = parseExpression(parser, context, privateScope, 1, 0, tokenStart);
+      // Not an async arrow head any more, so an earlier object literal is an expression, `async({a = 1}, 2)`
+      if (destructible & DestructuringKind.SeenProto) parser.report(Errors.DuplicateProto);
+      if (destructible & DestructuringKind.HasToDestruct) parser.report(Errors.InvalidShorthandPropInit);
 
-      destructible = DestructuringKind.None;
+      expr = parseExpression(parser, context, privateScope, 1, 1, tokenStart);
+
+      // Keep the await/yield bits earlier arguments recorded, `async(await b, ...(c), 1)`
+      destructible &= DestructuringKind.Await | DestructuringKind.Yield;
 
       params.push(expr);
 
+      // The rest is an argument list, which may spread or end with a comma, `async(1, ...c,)`
       while (consumeOpt(parser, context | Context.AllowRegExp, Token.Comma)) {
-        params.push(parseExpression(parser, context, privateScope, 1, 0, tokenStart));
+        if (parser.getToken() === Token.RightParen) break;
+
+        params.push(
+          (parser.getToken() === Token.Ellipsis
+            ? parseSpreadElement(parser, context, privateScope, 1)
+            : parseExpression(parser, context, privateScope, 1, 1, parser.tokenStart)) as ESTree.Expression,
+        );
       }
 
       destructible |= parser.assignable;
 
       consume(parser, context, Token.RightParen);
 
-      parser.destructible = destructible | DestructuringKind.CannotDestruct;
+      parser.destructible =
+        destructible |
+        DestructuringKind.CannotDestruct |
+        (parser.destructible & (DestructuringKind.Await | DestructuringKind.Yield)) |
+        previousAwaitYield;
 
       if (!(context & Context.Strict) && parser.options.webcompat) {
         parser.assignable = AssignmentTargetKind.WebCompat;
@@ -8411,10 +9029,14 @@ function parseAsyncArrowOrCallExpression(
       parser.report(Errors.YieldInParameter);
     }
     if (isNonSimpleParameterList) parser.flags |= Flags.NonSimpleParameterList;
+    parser.destructible |= previousAwaitYield;
+
+    if (previousFirstAwaitLocation) parser.firstAwaitLocation = previousFirstAwaitLocation;
+    if (previousFirstYieldLocation) parser.firstYieldLocation = previousFirstYieldLocation;
 
     return parseParenthesizedArrow(
       parser,
-      context | Context.InAwaitContext,
+      arrowContext | Context.InAwaitContext,
       scope,
       privateScope,
       params,
@@ -8437,6 +9059,8 @@ function parseAsyncArrowOrCallExpression(
   } else {
     parser.assignable = AssignmentTargetKind.Invalid;
   }
+
+  parser.destructible |= (destructible & (DestructuringKind.Await | DestructuringKind.Yield)) | previousAwaitYield;
 
   if (previousFirstAwaitLocation) parser.firstAwaitLocation = previousFirstAwaitLocation;
   if (previousFirstYieldLocation) parser.firstYieldLocation = previousFirstYieldLocation;
@@ -8521,6 +9145,8 @@ function parseClassDeclaration(
     decorators = parseDecorators(parser, context, privateScope);
   }
 
+  const enclosingStrict = context & Context.Strict;
+
   context = (context | Context.InConstructor | Context.Strict) ^ Context.InConstructor;
 
   consume(parser, context, Token.ClassKeyword);
@@ -8582,6 +9208,7 @@ function parseClassDeclaration(
     privateScope,
     BindingKind.Empty,
     0,
+    enclosingStrict,
     Origin.Declaration,
   );
 
@@ -8623,6 +9250,8 @@ function parseClassExpression(
 
   const decorators = parseDecorators(parser, context, privateScope);
 
+  const enclosingStrict = context & Context.Strict;
+
   context = (context | Context.Strict | Context.InConstructor) ^ Context.InConstructor;
 
   consume(parser, context, Token.ClassKeyword);
@@ -8646,7 +9275,16 @@ function parseClassExpression(
     inheritedContext = (inheritedContext | Context.SuperCall) ^ Context.SuperCall;
   }
 
-  const body = parseClassBody(parser, inheritedContext, context, void 0, privateScope, BindingKind.Empty, inGroup);
+  const body = parseClassBody(
+    parser,
+    inheritedContext,
+    context,
+    void 0,
+    privateScope,
+    BindingKind.Empty,
+    inGroup,
+    enclosingStrict,
+  );
 
   parser.assignable = AssignmentTargetKind.Invalid;
 
@@ -8728,15 +9366,12 @@ function parseDecorator(parser: Parser, context: Context, privateScope: PrivateS
       parser.report(Errors.DisallowedInContext, 'yield');
     }
 
-    let memberExpression: ESTree.Identifier | ESTree.MemberExpression = parseIdentifier(
-      parser,
-      context | Context.TaggedTemplate,
-    );
+    let memberExpression: ESTree.Identifier | ESTree.MemberExpression = parseIdentifier(parser, context);
 
     while (parser.getToken() === Token.Period) {
       nextToken(parser, (context | Context.AllowEscapedKeyword | Context.InGlobal) ^ Context.InGlobal);
 
-      const property = parsePropertyOrPrivatePropertyName(parser, context | Context.TaggedTemplate, privateScope, 1);
+      const property = parsePropertyOrPrivatePropertyName(parser, context, privateScope, 1);
 
       memberExpression = parser.finishNode<ESTree.MemberExpression>(
         {
@@ -8753,7 +9388,8 @@ function parseDecorator(parser: Parser, context: Context, privateScope: PrivateS
     expression = memberExpression;
 
     if (parser.getToken() === Token.LeftParen) {
-      const args = parseArguments(parser, context, privateScope, 0);
+      // `Arguments` take `AssignmentExpression[+In]`
+      const args = parseArguments(parser, (context | Context.DisallowIn) ^ Context.DisallowIn, privateScope, 0);
 
       expression = parser.finishNode<ESTree.CallExpression>(
         {
@@ -8796,6 +9432,7 @@ function parseClassBody(
   parentScope: PrivateScope | undefined,
   kind: BindingKind,
   inGroup: 0 | 1,
+  enclosingStrict: Context,
   origin: Origin = Origin.None,
 ): ESTree.ClassBody {
   /**
@@ -8898,6 +9535,9 @@ function parseClassBody(
       ),
     );
   }
+  // Class bodies are always strict, but the token after the closing `}` belongs to the
+  // enclosing code, so it is scanned with the enclosing strictness.
+  context = (context & ~Context.Strict) | enclosingStrict;
   consume(parser, origin & Origin.Declaration ? context | Context.AllowRegExp : context, Token.RightBrace);
   parser.flags = (parser.flags & ~Flags.HasConstructor) | hasConstr;
 
@@ -9029,14 +9669,11 @@ function parseClassElementList(
       // #privateId without get/set prefix is both GetSet.
       PropertyKind.GetSet,
     );
-  } else if ((parser.getToken() & Token.IsClassField) === Token.IsClassField) {
-    kind |= PropertyKind.ClassField;
   } else if (isStatic && token === Token.LeftBrace) {
+    if (decorators.length > 0) parser.report(Errors.InvalidDecoratedStaticBlock);
     return parseStaticBlock(parser, context | Context.InClass, scope, privateScope, start);
   } else if (token === Token.EscapedFutureReserved) {
     key = parseIdentifier(parser, context);
-    if (parser.getToken() !== Token.LeftParen)
-      parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
   } else {
     parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
   }
@@ -9053,7 +9690,7 @@ function parseClassElementList(
       key = parseLiteral(parser, context);
     } else if (parser.getToken() === Token.LeftBracket) {
       kind |= PropertyKind.Computed;
-      key = parseComputedPropertyName(parser, context, privateScope, /* inGroup */ 0);
+      key = parseComputedPropertyName(parser, inheritedContext, privateScope, /* inGroup */ 0);
     } else if (parser.getToken() === Token.PrivateField) {
       kind |= PropertyKind.PrivateField;
       key = parsePrivateIdentifier(parser, context, privateScope, kind);
@@ -9061,24 +9698,28 @@ function parseClassElementList(
   }
 
   if ((kind & PropertyKind.Computed) === 0) {
-    if (parser.tokenValue === 'constructor') {
-      if ((parser.getToken() & Token.IsClassField) === Token.IsClassField) {
+    // Check the key itself: `parser.tokenValue` may already belong to the token after it
+    const keyName = key?.type === 'Identifier' ? key.name : key?.type === 'Literal' ? key.value : null;
+    if (keyName === 'constructor') {
+      if (parser.getToken() !== Token.LeftParen) {
         parser.report(Errors.InvalidClassFieldConstructor);
-      } else if ((kind & PropertyKind.Static) === 0 && parser.getToken() === Token.LeftParen) {
+      } else if ((kind & PropertyKind.Static) === 0) {
         if (kind & (PropertyKind.GetSet | PropertyKind.Async | PropertyKind.ClassField | PropertyKind.Generator)) {
           parser.report(Errors.InvalidConstructor, 'accessor');
         } else if ((context & Context.SuperCall) === 0) {
           if (parser.flags & Flags.HasConstructor) parser.report(Errors.DuplicateConstructor);
           else parser.flags |= Flags.HasConstructor;
         }
+        // Only a non-static `constructor` is the class constructor. A static method with
+        // that name is an ordinary method, so it can't call `super()`.
+        kind |= PropertyKind.Constructor;
       }
-      kind |= PropertyKind.Constructor;
     } else if (
       // Private Methods and static private methods can be named "#prototype" (class declaration).
       // Async/Generator/GetSet can be named "prototype".
       (kind & PropertyKind.PrivateField) === 0 &&
       kind & PropertyKind.Static &&
-      parser.tokenValue === 'prototype'
+      keyName === 'prototype'
     ) {
       parser.report(Errors.StaticPrototype);
     }
@@ -9193,6 +9834,10 @@ function parsePropertyDefinition(
   if (state & PropertyKind.Generator) parser.report(Errors.Unexpected);
 
   collectLeadingComments(parser);
+  // `async` on the same line as the name starts a method, which needs a parameter list
+  if (state & PropertyKind.Async) {
+    parser.report(Errors.UnexpectedToken, KeywordDescTable[parser.getToken() & Token.Type]);
+  }
 
   if (parser.getToken() === Token.Assign) {
     nextToken(parser, context | Context.AllowRegExp);
@@ -9207,6 +9852,7 @@ function parsePropertyDefinition(
       Context.InAwaitContext |
       Context.InGlobal |
       Context.InArgumentList |
+      Context.InMethodOrFunction |
       ((state & PropertyKind.Constructor) === 0 ? Context.SuperCall | Context.InConstructor : 0);
 
     context =
@@ -9216,6 +9862,16 @@ function parsePropertyDefinition(
       (state & PropertyKind.Constructor ? Context.InConstructor : 0) |
       Context.SuperProperty |
       Context.AllowNewTarget;
+
+    // A class field initializer is a function boundary. Yield/await recorded
+    // while parsing it belong to this initializer, not to an enclosing
+    // parameter list.
+    const previousAwaitYield = parser.destructible & (DestructuringKind.Yield | DestructuringKind.Await);
+    const previousFirstAwaitLocation = parser.firstAwaitLocation;
+    const previousFirstYieldLocation = parser.firstYieldLocation;
+    parser.destructible &= ~(DestructuringKind.Yield | DestructuringKind.Await);
+    parser.firstAwaitLocation = null;
+    parser.firstYieldLocation = null;
 
     value = parsePrimaryExpression(
       parser,
@@ -9247,6 +9903,11 @@ function parsePropertyDefinition(
 
       value = parseAssignmentExpression(parser, context | Context.InClass, privateScope, 0, 0, tokenStart, value);
     }
+
+    parser.destructible =
+      (parser.destructible & ~(DestructuringKind.Yield | DestructuringKind.Await)) | previousAwaitYield;
+    parser.firstAwaitLocation = previousFirstAwaitLocation;
+    parser.firstYieldLocation = previousFirstYieldLocation;
   }
 
   matchOrInsertSemicolon(parser, context);
@@ -9354,7 +10015,9 @@ function parseAndClassifyIdentifier(
   collectLeadingComments(parser);
 
   const { tokenValue, tokenStart, currentLocation } = parser;
-  nextToken(parser, context);
+  // A binding identifier is never followed by a division, but it can end a
+  // declaration before a line break, so a `/` after it starts a regular expression
+  nextToken(parser, context | Context.AllowRegExp);
 
   scope?.addVarOrBlock(context, tokenValue, kind, tokenStart, currentLocation, origin);
 
@@ -9501,7 +10164,7 @@ function parseJSXClosingFragment(
   start: Location,
 ): ESTree.JSXClosingFragment {
   collectLeadingComments(parser);
-  consume(parser, context, Token.Divide);
+  consume(parser, context | Context.InJSXTag, Token.Divide);
 
   if (parser.getToken() !== Token.GreaterThan) {
     parser.report(Errors.ExpectedToken, KeywordDescTable[Token.GreaterThan & Token.Type]);
@@ -9824,7 +10487,13 @@ function parseJsxAttribute(
         value = parseJSXRootElementOrFragment(parser, context, privateScope, /*inJSXChild*/ 0, parser.tokenStart)!;
         break;
       case Token.LeftBrace:
-        value = parseJSXExpressionContainer(parser, context, privateScope, /*inJSXChild*/ 0, 1);
+        value = parseJSXExpressionContainer(
+          parser,
+          context,
+          privateScope,
+          /*inJSXChild*/ 0,
+          1,
+        ) as ESTree.JSXExpressionContainer;
         break;
       default:
         parser.report(Errors.InvalidJSXAttributeValue);
@@ -9858,6 +10527,7 @@ function parseJSXNamespacedName(
   collectLeadingComments(parser);
 
   consume(parser, context, Token.Colon);
+  rescanJSXIdentifier(parser);
   const name = parseJSXIdentifier(parser, context);
   return parser.finishNode<ESTree.JSXNamespacedName>(
     {
@@ -9889,7 +10559,11 @@ function parseJSXExpressionContainer(
 
   nextToken(parser, context | Context.AllowRegExp);
   const { tokenStart } = parser;
-  if (parser.getToken() === Token.Ellipsis) return parseJSXSpreadChild(parser, context, privateScope, start);
+  if (parser.getToken() === Token.Ellipsis) {
+    // A spread is only a child, `<a>{...b}</a>`, never an attribute value, `<a b={...c} />`
+    if (isAttr) parser.report(Errors.UnexpectedToken, KeywordDescTable[Token.Ellipsis & Token.Type]);
+    return parseJSXSpreadChild(parser, context, privateScope, start);
+  }
 
   let expression: ESTree.Expression | ESTree.JSXEmptyExpression;
 

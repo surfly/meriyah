@@ -196,7 +196,6 @@ describe('Declarations - Let', () => {
       for (let x = "x", i = 0; i < 1; i++) { let y = "y"; }
     `,
     '[1 <= 0]',
-    'let [1 <= 0] = "foo"',
     'let a; [a] = [];',
     'let a, b; [a, b] = [1];',
     'let [a] = [1, 2];',
@@ -383,6 +382,12 @@ describe('Declarations - Let', () => {
   }
 
   fail('Declarations - Let (fail)', [
+    { code: 'let {"a": b = 1} = c; let b', options: { lexical: true } },
+    { code: 'let {1: b = 1} = c; let b', options: { lexical: true } },
+    { code: 'let {[a]: b = 1} = c; let b', options: { lexical: true } },
+    { code: 'const {"a": b = 1} = c; var b', options: { lexical: true } },
+    { code: 'for (let {[a]: b = 1} of c) { var b }', options: { lexical: true } },
+    'let [1 <= 0] = "foo"',
     'let [({x: 1})] = [];',
     'let [(x)] = [];',
     'let [({x: 1}) = y] = [];',
@@ -440,6 +445,17 @@ describe('Declarations - Let', () => {
     'let [...a,] = 0',
     'let [(x)] = x',
     'let [(x().foo)] = x',
+    'let {a: (b) = 1} = c',
+    'let [`t`.x] = c',
+    'let ["s".x = 1] = c',
+    'let [1..x] = c',
+    'for (let [/r/.x] of c);',
+    'let {"a": (b) = 1} = c',
+    'let {[a]: (b) = 1} = c',
+    'let {a: (b).c = 1} = c',
+    'let {a: [x].y = 1} = c',
+    'let {"a": b.c = 1} = c',
+    'let [[x].y = 1] = c',
     '[x()] = x',
     'let [[(a)], ((((((([b])))))))] = [[],[]];',
     'let a, b; [...a, b] = [];',
@@ -577,6 +593,8 @@ describe('Declarations - Let', () => {
       while (false) let
       [a]
     `,
+    'let [x]\nof',
+    'let {x}\nof',
   ]);
 
   pass('Declarations - Let (pass)', [
@@ -663,12 +681,35 @@ describe('Declarations - Let', () => {
       []
     `,
     { code: 'let {x} = a, {y} = obj;', options: { ranges: true } },
+    'let x\nof',
+    'for (let {x}\nof y);',
   ]);
 
-  pass('Use let as identifier', ['let in x', 'let instanceof x']);
+  pass('Use let as identifier', [
+    'let in x',
+    'let instanceof x',
+    'if (1) let => 1',
+    'if (1) let => {}\nelse let => let',
+    'while (0) let => 1',
+    'L: let => 1',
+    'with (a) let => 1, 2',
+    'if (1) let = 1',
+    'if (1) let += 1',
+    'if (1) let++',
+  ]);
 
   fail('let cannot be used as identifier in strict mode', [
     { code: 'let in x', context: Context.Strict },
     { code: 'let instanceof x', options: { module: true } },
+    { code: 'if (1) let => 1', context: Context.Strict },
+    { code: 'if (1) let = 1', options: { module: true } },
+  ]);
+
+  fail('let arrow in a single-statement position', [
+    'if (1) let\n=> 1',
+    'L: let\n=> 1',
+    'if (1) let => {}(1)',
+    'if (1) let => { "use strict" }',
+    'L: let => { "use strict" }',
   ]);
 });

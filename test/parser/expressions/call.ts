@@ -238,7 +238,7 @@ describe('Expressions - Call', () => {
     });
   }
 
-  fail('Expressions - Call (pass)', [
+  fail('Expressions - Call (fail)', [
     'a.b( c() ).d.e().().f.g.();',
     'a.b( c() ).d.e(()).f.g',
     'foo({a=1})',
@@ -247,13 +247,40 @@ describe('Expressions - Call', () => {
     'async({a=1}. {b=2}, {c=3} = {}))',
     'yield({a=1})',
     'yield({a=1}. {b=2}, {c=3} = {}))',
+    'async({a=1}, 2)',
+    'async({a=1}, (b))',
+    'async(x, {a=1}, 2)',
+    'async(...x, {a=1}, 2)',
+    'async([{a=1}], 2)',
+    'async({b: {a=1}}, 2)',
+    'async({__proto__: 1, __proto__: 2}, 3)',
+    'async({b: {__proto__: 1, __proto__: 2}}, 3)',
+    { code: 'async({a=1}, 2)', options: { sourceType: 'module' } },
+    'x = async({a=1}, 2)',
+    'async(1,,)',
+    'async(1, ...)',
+    'async(1, ...c,,)',
+    'async(1,) => 1',
+    'async(1, ...c) => 1',
+    'async(1, ...{a=1})',
+    'async function f() { (a = async(1, ...await b)) => {} }',
+    'function* g() { (a = async(1, ...yield)) => {} }',
+    // A rest parameter can't have an initializer
+    'async(...[b] = c) => 1',
+    'async(a, ...{b} = c) => 1',
+    // `[1]` isn't a pattern
+    'async(...[1] = c)',
+    // An argument that starts with a literal is an expression, not a parameter
+    'async({}.a = 1) => 1',
+    'async(b, [].a += 1) => 1',
+    'async({}?.a = 1)',
+    'async({}.a() = 1)',
+    { code: 'async({}.a() ||= 1)', options: { webcompat: true } },
+    { code: '"use strict"; async({}.a() = 1)', options: { webcompat: true } },
     { code: 'yield({c=3} = {})', options: { impliedStrict: true } },
     { code: 'yield({a})', options: { impliedStrict: true } },
-    '(async((a), ...(b) = xxx))',
-    '(async((a), ...[b] = xxx))',
     'foo(,)',
     //['(async(a, ...(b)))', Context.None],
-    '(async((a), ...(b)))',
     'foo(a,b,,)',
     'foo()["bar"',
     'foo().bar.',
@@ -263,6 +290,43 @@ describe('Expressions - Call', () => {
   ]);
 
   pass('Expressions - Call (pass)', [
+    'async({a=1}, b) => 1',
+    'async({__proto__: 1, __proto__}, 2)',
+    'async({__proto__: 1}, {__proto__: 2}, 3)',
+    '(async((a), ...(b)))',
+    '(async((a), ...(b) = xxx))',
+    '(async((a), ...[b] = xxx))',
+    { code: 'async(1, ...c)', options: { ranges: true } },
+    { code: 'async(1, 2,)', options: { ranges: true } },
+    'async(1,)',
+    'async((b), ...c)',
+    'async(1, ...c,)',
+    'async(a, 1, ...b, ...c)',
+    'async(1, async(2, ...c,), ...d,)',
+    'async(1, ...a in b)',
+    'x = async(1, ...c,)',
+    '"use strict"; async(1, ...c,)',
+    'async function f() { async(1, ...await b,) }',
+    'function* g() { async(1, ...yield,) }',
+    { code: 'export default async(1, ...c,)', options: { sourceType: 'module' } },
+    // A spread argument can be an assignment to a pattern
+    { code: 'async(...[b] = c)', options: { ranges: true } },
+    'async(...{b} = c)',
+    'async(a, ...[b] = c)',
+    'async(...[b] = c, d)',
+    'async(...[a.b] = c,)',
+    'x = async(...{b} = c)',
+    // An argument can assign to a member of an array or object literal
+    { code: 'async({}.a = 1)', options: { ranges: true } },
+    'async([].a = 1)',
+    'async(b, {}[c] = 1)',
+    'async({a}.b += 1, c)',
+    'async([a].b ||= 1)',
+    'x = async({}.a = [].b = 1)',
+    { code: 'async({}.a() = 1)', options: { webcompat: true } },
+    // A binary or conditional argument starts at the argument, not at `async`
+    { code: 'async({}.a + 1)', options: { ranges: true } },
+    { code: 'async(b, [].a ? c : d)', options: { ranges: true } },
     {
       code: outdent`
         obj

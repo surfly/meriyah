@@ -137,6 +137,49 @@ describe('Expressions - Arrow', () => {
     });
   }
 
+  // Testing yield behind a nested function boundary in an enclosing arrow parameter list.
+  // A yield in the parameter list of an arrow nested in a default value, or inside
+  // a nested function body, is not part of the enclosing arrow's parameter list,
+  // so the enclosing arrow must still parse.
+  for (const text of [
+    'x = b => (a = yield) => 1',
+    'x = b => c => (a = yield) => 1',
+    'x = [b => (a = yield) => 1]',
+    'x = { p: b => (a = yield) => 1 }',
+    'x = (b => (a = yield) => 1, 2)',
+    'x = b => { (a = yield) => 1 }',
+    'x = function () { return (a = yield) => 1 }',
+  ]) {
+    it(`(function *g() { ( ${text} ) => 2; });`, () => {
+      t.doesNotThrow(() => {
+        parseSource(`(function *g() { ( ${text} ) => 2; });`);
+      });
+    });
+
+    it(`(function *g(a = ( ${text} ) => 1) { });`, () => {
+      t.doesNotThrow(() => {
+        parseSource(`(function *g(a = ( ${text} ) => 1) { });`);
+      });
+    });
+  }
+
+  // A yield directly in the enclosing parameter list, or in the parameter list of
+  // an arrow nested directly inside a default value, stays an error.
+  for (const text of [
+    'x = yield',
+    'x = [yield]',
+    'x = (yield)',
+    'x = [(a = yield) => 1]',
+    'x = ((a = yield) => 1)',
+    'x = [yield] && function () {}',
+  ]) {
+    it(`(function *g() { ( ${text} ) => 2; });`, () => {
+      t.throws(() => {
+        parseSource(`(function *g() { ( ${text} ) => 2; });`);
+      });
+    });
+  }
+
   for (const text of [
     '=> 0',
     '=>',
@@ -216,8 +259,6 @@ describe('Expressions - Arrow', () => {
     '(a, ...b - 10) => b',
     '()=>{}++',
     '()=>{}--',
-    '()=>{}\n++x',
-    '()=>{}\n--x',
     '(a.b, c) => {}',
     "(a['b'], c) => {}",
     "(c, a['b']) => {}",
@@ -496,7 +537,55 @@ describe('Expressions - Arrow', () => {
     });
   }
 
+  for (const text of ['()=>{}\n++x', '()=>{}\n--x']) {
+    for (const code of [`x = ${text};`, `bar, ${text};`, `${text}, bar;`]) {
+      it(code, () => {
+        t.doesNotThrow(() => {
+          parseSource(code);
+        });
+      });
+    }
+
+    for (const code of [`bar ? (${text}) : baz;`, `bar ? baz : (${text});`, `bar[${text}];`]) {
+      it(code, () => {
+        t.throws(() => {
+          parseSource(code);
+        });
+      });
+    }
+  }
+
   fail('Expressions - Array (fail)', [
+    '-static => 1',
+    '!yield => 1',
+    'typeof package => 1',
+    '-await => 1',
+    'async function f() { await implements => 1 }',
+    'x => {}?.a',
+    '(x) => {}?.[0]',
+    'async (x) => {}?.()',
+    'x => {}`a${1}`',
+    '(x) => {}`a${b}c`',
+    // The token after a concise arrow can not continue it without a group.
+    'x = a => b++\n.c',
+    'x = a => b++\n?.c',
+    'x = a => b++(c)',
+    'x = a => b++[c]',
+    'x = a => b++.c',
+    'x = a => b++?.c',
+    'x = a => b++`t`',
+    'f(a => b++\n(c))',
+    'x = [a => b++\n(c)]',
+    'x = (a => b++\n(c))',
+    'x = {k: a => b++\n(c)}',
+    'function f(){ return a => b++(c) }',
+    // An unparenthesized block body arrow can not be extended on the same line.
+    // A token that can not start a new statement is an error after a line break too.
+    'x = () => {} + 1',
+    'x = a => {}\n* b',
+    'x = () => {}\n** 2',
+    'x = () => {}\n&& b',
+    'x = () => {}\nin b',
     { code: '"use strict"; let => {}', options: { lexical: true } },
     { code: 'let => {}', options: { sourceType: 'module' } },
     'function *a() { yield => foo }',
@@ -534,6 +623,9 @@ describe('Expressions - Arrow', () => {
     String.raw`(p\x61ckage) => { "use strict"; }`,
     String.raw`(p\141ckage) => { "use strict"; }`,
     'package => { "use strict"; }',
+    'let => { "use strict"; }',
+    'function f(eval, a = (static) => { "use strict"; }) {}',
+    'function f(static) {}\nlet => { "use strict"; }',
     { code: String.raw`p\u0061ckage => { }`, options: { impliedStrict: true } },
     String.raw`p\u0061ckage => { "use strict"; }`,
     String.raw`p\141ckage => { }`,
@@ -541,8 +633,8 @@ describe('Expressions - Arrow', () => {
     '()=>{}+a',
     '()=>{}++',
     '()=>{}--',
-    '()=>{}\n++x',
-    '()=>{}\n--x',
+    '(()=>{}\n++x)',
+    'bar[()=>{}\n--x];',
     'a?c:d=>{}=>{};',
     '(...a)`template-head${c}`=>{}',
     '(...a)?c:d=>{}=>{};',
@@ -592,6 +684,11 @@ describe('Expressions - Arrow', () => {
     'var a = {}; a.x \n => d;',
     'x = a`c`=>{}',
     '([(a)]) => {};',
+    '([(a) = 1]) => {};',
+    '({a: (b) = 1}) => {};',
+    'async ([(a) = 1]) => {};',
+    '([`t`[0]]) => {};',
+    '(x, {"a": this.y = 1}) => {};',
     '(x, /x/g) => x',
     '(x, /x/g) => x',
     '(a=/i/) = /i/',
@@ -664,6 +761,14 @@ describe('Expressions - Arrow', () => {
     { code: 'var af = eval => 1;', options: { impliedStrict: true } },
     'var af = ...x => x;',
     { code: 'var af = yield => 1;', options: { impliedStrict: true } },
+    { code: 'var af = let => 1;', options: { impliedStrict: true } },
+    { code: 'var af = async let => 1;', options: { impliedStrict: true } },
+    { code: 'f(let => 1);', options: { sourceType: 'module' } },
+    { code: 'a => let => b;', options: { sourceType: 'module' } },
+    '"use strict"; x = let => 1;',
+    { code: 'x => await x;', options: { sourceType: 'module' } },
+    { code: 'f(b => await + x);', options: { sourceType: 'module' } },
+    { code: '`${b => await b}`;', options: { sourceType: 'module' } },
     { code: 'var af = (yield) => 1;', options: { impliedStrict: true } },
     outdent`
       var af = x
@@ -815,6 +920,9 @@ describe('Expressions - Arrow', () => {
     '([{"foo": y.z}] = a) => b',
     '([{1: y.z} = a]) => b',
     '({333: y.z} = a) => b',
+    { code: '(async()) => 1', options: { webcompat: true } },
+    { code: '(a, async(b)) => 1', options: { webcompat: true } },
+    { code: '(async() = 1) => 1', options: { webcompat: true } },
   ]);
 
   for (const text of [
@@ -1160,6 +1268,9 @@ describe('Expressions - Arrow', () => {
   pass('Expressions - Arrow (pass)', [
     { code: 'async let => {}', options: { lexical: true } },
     { code: 'let => {}', options: { lexical: true } },
+    'async (eval, a = function() { "use strict"; }) => a',
+    '({ m(arguments, a = async b => { "use strict"; }) {} })',
+    'let => () => { "use strict"; }',
 
     'f = ([[,] = g()]) => {}',
 
@@ -1178,6 +1289,24 @@ describe('Expressions - Arrow', () => {
     { code: 'a => x[foo]', options: { ranges: true } },
     { code: 'a => x()', options: { ranges: true } },
     '() => {}\n+function(){}',
+    // A concise arrow ends before the next statement through ASI.
+    'x = a => b++\n(c)',
+    'x = a => b--\n(c)',
+    'x = a => b++\n(c) => d',
+    'x = a => b++\n[c]',
+    'x = a => b--\n`t${c}u`',
+    'x = a => b => c++\n(d)',
+    // A token after a line break can only start a new statement through ASI.
+    'x = () => {}\n+1',
+    'x = () => {}\n`t`',
+    'x = () => {}\n`t${b}c`',
+    'x = a => b => {}\n(c)',
+    'x = a => b => {}\n[0]',
+    'x = a => b => {}\n+1',
+    '()=>{}\n++x',
+    '()=>{}\n--x',
+    'x = async a => {}\n++b;',
+    '()=>{} /*\n*/ ++x',
     { code: 'fn = (a, b, ...c) => c;', options: { ranges: true } },
     { code: '(interface)', options: { ranges: true } },
     { code: '({}) => {}', options: { ranges: true } },
@@ -1316,5 +1445,6 @@ describe('Expressions - Arrow', () => {
       ()=>{}
       [a]=b
     `,
+    { code: '(async() = 1, async(b))', options: { webcompat: true } },
   ]);
 });

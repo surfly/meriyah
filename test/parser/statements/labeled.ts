@@ -65,10 +65,16 @@ describe('Statements - Labeled', () => {
   }
 
   fail('Statements - Labeled (fail)', [
+    'foo: { let: foo: x; }',
+    'let: { let: x; }',
     'label: class C {};',
     'label: let x;',
     'a: async function* a(){}',
     'if (false) label1: label2: function test262() {} else ;',
+    { code: 'while (a) async: function f() {}', options: { webcompat: true } },
+    { code: 'if (a) async: function f() {}', options: { webcompat: true } },
+    { code: 'for (;;) x: async: function f() {}', options: { webcompat: true } },
+    { code: 'do async: function f() {} while (a)', options: { webcompat: true } },
     'label: function* g() {}',
     'label: const x = null;',
     { code: 'label: function g() {}', options: { impliedStrict: true } },
@@ -111,6 +117,15 @@ describe('Statements - Labeled', () => {
     'a: { a: x }',
     'yield: { function *f(){ break await; } }',
     'yield: { function *f(){ break await; } }',
+    'a => {} : c',
+    'a => b : c',
+    'x: a => b : c',
+    'if (1) a => b : c',
+    'if (1) let => b : c',
+    'await => b : c',
+    'yield => b : c',
+    { code: 'a => b : function f() {}', options: { webcompat: true } },
+    { code: 'a => b : c', options: { sourceType: 'module' } },
   ]);
 
   pass('Statements - Labeled (pass)', [
@@ -120,6 +135,8 @@ describe('Statements - Labeled', () => {
     { code: 'let, let, let, let', options: { webcompat: true, ranges: true } },
     { code: 'let: foo', options: { webcompat: true, ranges: true } },
     { code: 'foo: function bar() {}', options: { webcompat: true, ranges: true } },
+    { code: 'async: function f() {}', options: { webcompat: true } },
+    { code: 'L: async: function f() {}', options: { webcompat: true } },
     'yield: await',
     'a:package',
     '__proto__: test',
@@ -129,6 +146,11 @@ describe('Statements - Labeled', () => {
     'if (false) {\n L: let\nx = 1; \n }',
     { code: 'foo: bar: function f(){}', options: { webcompat: true } },
     { code: 'foo: bar: third: function f(){}', options: { webcompat: true } },
+    { code: 'let: function f() {}', options: { webcompat: true } },
+    { code: 'foo: let: function f() {}', options: { webcompat: true } },
+    { code: 'switch (0) { case 0: let: function f() {} }', options: { webcompat: true } },
+    'foo: { let: break foo; }',
+    'foo: for (;;) { let: continue foo; }',
     'L: let\nx',
     { code: '__proto__: while (true) { break __proto__; }', options: { ranges: true } },
     'a:{break a;}',

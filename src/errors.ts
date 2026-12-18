@@ -37,6 +37,7 @@ export const enum Errors {
   YieldInParameter,
   InvalidExponentiationLHS,
   UnterminatedRegExp,
+  InvalidRegExp,
   UnexpectedTokenRegExpFlag,
   DuplicateRegExpFlag,
   AccessorWrongArgs,
@@ -177,6 +178,7 @@ export const enum Errors {
   InvalidLeadingDecorator,
   InvalidExportName,
   InvalidExportReference,
+  InvalidExportReservedWord,
   InvalidSuperPrivate,
   InvalidImportMeta,
   InvalidEscapedImportMeta,
@@ -184,6 +186,7 @@ export const enum Errors {
   InvalidAwaitInStaticBlock,
   UnexpectedRightBraceInJSXText,
   UnexpectedGreaterThanInJSXText,
+  InvalidDecoratedStaticBlock,
 }
 
 const errorMessages: {
@@ -230,6 +233,7 @@ const errorMessages: {
   [Errors.AsyncFunctionInSingleStatementContext]:
     'Async functions can only be declared at the top level or inside a block',
   [Errors.UnterminatedRegExp]: 'Unterminated regular expression',
+  [Errors.InvalidRegExp]: 'Invalid regular expression',
   [Errors.UnexpectedTokenRegExpFlag]: 'Unexpected regular expression flag',
   [Errors.DuplicateRegExpFlag]: "Duplicate regular expression flag '%0'",
   [Errors.AccessorWrongArgs]: '%0 functions must have exactly %1 argument%2',
@@ -372,6 +376,7 @@ const errorMessages: {
   [Errors.InvalidLeadingDecorator]: 'Leading decorators must be attached to a class declaration',
   [Errors.InvalidExportName]: 'An export name cannot include a lone surrogate',
   [Errors.InvalidExportReference]: 'A string literal cannot be used as an exported binding without `from`',
+  [Errors.InvalidExportReservedWord]: 'A reserved word cannot be used as an exported binding without `from`',
   [Errors.InvalidSuperPrivate]: "Private fields can't be accessed on super",
   [Errors.InvalidImportMeta]: "The only valid meta property for import is 'import.meta'",
   [Errors.InvalidEscapedImportMeta]: "'import.meta' must not contain escaped characters",
@@ -379,6 +384,7 @@ const errorMessages: {
   [Errors.InvalidAwaitInStaticBlock]: 'cannot use "await" in static blocks',
   [Errors.UnexpectedRightBraceInJSXText]: "Unexpected token `}`. Did you mean `&rbrace;` or `{'}'}`?",
   [Errors.UnexpectedGreaterThanInJSXText]: "Unexpected token `>`. Did you mean `&gt;` or `{'>'}`?",
+  [Errors.InvalidDecoratedStaticBlock]: "Decorators can't be used with a static block",
 };
 
 export class ParseError extends SyntaxError implements _Node {

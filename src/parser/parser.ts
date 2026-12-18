@@ -91,6 +91,12 @@ export class Parser {
   tokenRaw = '';
 
   /**
+   * Holds the error for an invalid escape sequence in the scanned template token.
+   * Only an untagged template reports it, and the lexer cannot know if a template is tagged.
+   */
+  templateEscapeError: ParseError | undefined = undefined;
+
+  /**
    * Holds the regExp info text that have been collected by the lexer
    */
   tokenRegExp: void | {
@@ -131,6 +137,29 @@ export class Parser {
    * offending parameter instead of the current token. Reset per parameter list.
    */
   strictReservedRange: [Location, Location] | null = null;
+
+  /**
+   * Range of the first element of an array or object literal that can't be an
+   * assignment target, innermost first. Used to report `[a, b + c] = d` at `b + c`.
+   */
+  invalidTargetRange: [Location, Location] | null = null;
+
+  /**
+   * Range of the shorthand property initializer in an array or object literal that is
+   * only valid in a pattern, the first one in source order that still makes the literal
+   * need to be a pattern. Used to report `for ({a = 1}.x of y)` at `a = 1`.
+   */
+  shorthandInitRange: [Location, Location] | null = null;
+
+  /**
+   * Index of the token that directly follows a `yield` expression without an
+   * operand or an unparenthesized arrow function, or `-1`.
+   * Both are complete AssignmentExpressions, so that token can not extend them:
+   * after a line break it can only start a new statement through ASI. The member
+   * and binary parsers stop when the current token starts at this index. It is
+   * never reset: token indexes never repeat, so a stale value can not match.
+   */
+  noContinuationAt = -1;
 
   /**
    * Location of the first 'await' keyword seen. Used to report deferred errors in async arrow parameters.

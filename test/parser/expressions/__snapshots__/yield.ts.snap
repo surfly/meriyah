@@ -6,10 +6,16 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > "function *gf(b, a =
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unterminated string literal"
 `;
 
+exports[`Expressions - Yield > Expressions - Yield (fail) > "use strict"; function* g() { var implements; } 1`] = `
+"SyntaxError [1:34-1:44]: Unexpected strict mode reserved word
+> 1 | "use strict"; function* g() { var implements; }
+    |                                   ^^^^^^^^^^ Unexpected strict mode reserved word"
+`;
+
 exports[`Expressions - Yield > Expressions - Yield (fail) > ("string" = ({x} = (function* y(z) { (yield) }))) => (p); 1`] = `
-"SyntaxError [1:10-1:11]: Invalid left-hand side in assignment
+"SyntaxError [1:1-1:9]: Invalid left-hand side in assignment
 > 1 | ("string" = ({x} = (function* y(z) { (yield) }))) => (p);
-    |           ^ Invalid left-hand side in assignment"
+    |  ^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > ([yield] = x) 1`] = `
@@ -91,9 +97,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > (x = x + yield); 1`]
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > (x = x) = x; 1`] = `
-"SyntaxError [1:8-1:9]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:7]: Invalid left-hand side in assignment
 > 1 | (x = x) = x;
-    |         ^ Invalid left-hand side in assignment"
+    | ^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > (yield = 1) {} 1`] = `
@@ -181,9 +187,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > { (x = y = yield z);
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > { (x = yield) = {}; } 1`] = `
-"SyntaxError [1:14-1:15]: Invalid left-hand side in assignment
+"SyntaxError [1:2-1:13]: Invalid left-hand side in assignment
 > 1 | { (x = yield) = {}; }
-    |               ^ Invalid left-hand side in assignment"
+    |   ^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > 5 + yield x + y 1`] = `
@@ -211,9 +217,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > async (yield x) 1`] 
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > async (yield) = f 1`] = `
-"SyntaxError [1:14-1:15]: Invalid left-hand side in assignment
+"SyntaxError [1:0-1:13]: Invalid left-hand side in assignment
 > 1 | async (yield) = f
-    |               ^ Invalid left-hand side in assignment"
+    | ^^^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > async function f(){ yield a,b; } 1`] = `
@@ -261,21 +267,21 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *a(){yield*
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return !yield;  } 1`] = `
-"SyntaxError [1:30-1:31]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *f() {  return !yield;  }
-    |                               ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return +yield;  } 1`] = `
-"SyntaxError [1:30-1:31]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *f() {  return +yield;  }
-    |                               ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return --yield;  } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:26-1:31]: Invalid left-hand side in assignment
 > 1 | function *f() {  return --yield;  }
-    |                                ^ Invalid left-hand side in assignment"
+    |                           ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return await yield foo;  } 1`] = `
@@ -285,39 +291,39 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  ret
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return delete yield foo;  } 1`] = `
-"SyntaxError [1:37-1:40]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *f() {  return delete yield foo;  }
-    |                                      ^^^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return delete yield;  } 1`] = `
-"SyntaxError [1:36-1:37]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *f() {  return delete yield;  }
-    |                                     ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return typeof yield foo;  } 1`] = `
-"SyntaxError [1:37-1:40]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *f() {  return typeof yield foo;  }
-    |                                      ^^^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return typeof yield;  } 1`] = `
-"SyntaxError [1:36-1:37]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *f() {  return typeof yield;  }
-    |                                     ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return void yield foo;  } 1`] = `
-"SyntaxError [1:35-1:38]: Invalid left-hand side in assignment
+"SyntaxError [1:29-1:34]: Invalid left-hand side in assignment
 > 1 | function *f() {  return void yield foo;  }
-    |                                    ^^^ Invalid left-hand side in assignment"
+    |                              ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() {  return void yield;  } 1`] = `
-"SyntaxError [1:34-1:35]: Invalid left-hand side in assignment
+"SyntaxError [1:29-1:34]: Invalid left-hand side in assignment
 > 1 | function *f() {  return void yield;  }
-    |                                   ^ Invalid left-hand side in assignment"
+    |                              ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f() { yield ? 1 : 1 ; } 1`] = `
@@ -339,9 +345,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){  ({*g
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){  class x extends yield y{}  } 1`] = `
-"SyntaxError [1:38-1:39]: Invalid left-hand side in assignment
+"SyntaxError [1:32-1:37]: Invalid left-hand side in assignment
 > 1 | function *f(){  class x extends yield y{}  }
-    |                                       ^ Invalid left-hand side in assignment"
+    |                                 ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){  class x{*foo(a=yield x){}}  } 1`] = `
@@ -453,9 +459,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){ ({x} 
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){ (yield) = 1; } 1`] = `
-"SyntaxError [1:23-1:24]: Invalid left-hand side in assignment
+"SyntaxError [1:15-1:22]: Invalid left-hand side in assignment
 > 1 | function *f(){ (yield) = 1; }
-    |                        ^ Invalid left-hand side in assignment"
+    |                ^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){ async (x = (yield y)) => {} } 1`] = `
@@ -501,9 +507,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){ retur
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(){ yield = 1; } 1`] = `
-"SyntaxError [1:21-1:22]: Invalid left-hand side in assignment
+"SyntaxError [1:15-1:20]: Invalid left-hand side in assignment
 > 1 | function *f(){ yield = 1; }
-    |                      ^ Invalid left-hand side in assignment"
+    |                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(x = (yield) = f) {} 1`] = `
@@ -537,39 +543,39 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *f(yield){}
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = u + yield z) => {}; } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = u + yield z) => {}; }
-    |                                ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y + yield y) => x; } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = y + yield y) => x; }
-    |                                ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y + yield y); } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = y + yield y); }
-    |                                ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y + yield z) => {}; } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = y + yield z) => {}; }
-    |                                ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y + yield) => x; } 1`] = `
-"SyntaxError [1:30-1:31]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = y + yield) => x; }
-    |                               ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y + yield); } 1`] = `
-"SyntaxError [1:30-1:31]: Invalid left-hand side in assignment
+"SyntaxError [1:25-1:30]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = y + yield); }
-    |                               ^ Invalid left-hand side in assignment"
+    |                          ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = y = yield z) => {}; } 1`] = `
@@ -579,9 +585,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x =
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = yield) = {}; } 1`] = `
-"SyntaxError [1:28-1:29]: Invalid left-hand side in assignment
+"SyntaxError [1:16-1:27]: Invalid left-hand side in assignment
 > 1 | function *g() { (x = yield) = {}; }
-    |                             ^ Invalid left-hand side in assignment"
+    |                 ^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { (x = yield) => {}; } 1`] = `
@@ -597,33 +603,33 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { asyn
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y + yield y) => x; } 1`] = `
-"SyntaxError [1:37-1:38]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = y + yield y) => x; }
-    |                                      ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y + yield y); } 1`] = `
-"SyntaxError [1:37-1:38]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = y + yield y); }
-    |                                      ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y + yield z) => {}; } 1`] = `
-"SyntaxError [1:37-1:38]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = y + yield z) => {}; }
-    |                                      ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y + yield) => x; } 1`] = `
-"SyntaxError [1:36-1:37]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = y + yield) => x; }
-    |                                     ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y + yield); } 1`] = `
-"SyntaxError [1:36-1:37]: Invalid left-hand side in assignment
+"SyntaxError [1:31-1:36]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = y + yield); }
-    |                                     ^ Invalid left-hand side in assignment"
+    |                                ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = y = yield z) => {}; } 1`] = `
@@ -633,9 +639,9 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { asyn
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = yield) = {}; } 1`] = `
-"SyntaxError [1:34-1:35]: Invalid left-hand side in assignment
+"SyntaxError [1:16-1:33]: Invalid left-hand side in assignment
 > 1 | function *g() { async (x = yield) = {}; }
-    |                                   ^ Invalid left-hand side in assignment"
+    |                 ^^^^^^^^^^^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { async (x = yield) => {}; } 1`] = `
@@ -675,21 +681,27 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { func
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { new yield } 1`] = `
-"SyntaxError [1:26-1:27]: Invalid left-hand side in assignment
+"SyntaxError [1:20-1:25]: Invalid left-hand side in assignment
 > 1 | function *g() { new yield }
-    |                           ^ Invalid left-hand side in assignment"
+    |                     ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { new yield foo} 1`] = `
-"SyntaxError [1:26-1:29]: Invalid left-hand side in assignment
+"SyntaxError [1:20-1:25]: Invalid left-hand side in assignment
 > 1 | function *g() { new yield foo}
-    |                           ^^^ Invalid left-hand side in assignment"
+    |                     ^^^^^ Invalid left-hand side in assignment"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { return yield.x; } 1`] = `
+"SyntaxError [1:28-1:29]: Unexpected token: '.'
+> 1 | function *g() { return yield.x; }
+    |                             ^ Unexpected token: '.'"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { yield = {}; } 1`] = `
-"SyntaxError [1:22-1:23]: Invalid left-hand side in assignment
+"SyntaxError [1:16-1:21]: Invalid left-hand side in assignment
 > 1 | function *g() { yield = {}; }
-    |                       ^ Invalid left-hand side in assignment"
+    |                 ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function *g() { yield => {}; } 1`] = `
@@ -885,21 +897,21 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function f(){ yield 
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* f(){ 5 + yield } 1`] = `
-"SyntaxError [1:25-1:26]: Invalid left-hand side in assignment
+"SyntaxError [1:19-1:24]: Invalid left-hand side in assignment
 > 1 | function* f(){ 5 + yield }
-    |                          ^ Invalid left-hand side in assignment"
+    |                    ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* f(){ 5 + yield x + y; } 1`] = `
-"SyntaxError [1:25-1:26]: Invalid left-hand side in assignment
+"SyntaxError [1:19-1:24]: Invalid left-hand side in assignment
 > 1 | function* f(){ 5 + yield x + y; }
-    |                          ^ Invalid left-hand side in assignment"
+    |                    ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* f(){ 5 + yield x; } 1`] = `
-"SyntaxError [1:25-1:26]: Invalid left-hand side in assignment
+"SyntaxError [1:19-1:24]: Invalid left-hand side in assignment
 > 1 | function* f(){ 5 + yield x; }
-    |                          ^ Invalid left-hand side in assignment"
+    |                    ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* foo() { class x extends (async yield* (e = "x") => {}) {} } 1`] = `
@@ -908,28 +920,406 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function* foo() { cl
     |                                          ^^^^^ Expected ')'"
 `;
 
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { "use strict"; static; } 1`] = `
+"SyntaxError [1:30-1:36]: Unexpected token: 'static'
+> 1 | function* g() { "use strict"; static; }
+    |                               ^^^^^^ Unexpected token: 'static'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ([a = [...yield]]) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ([a = [...yield]]) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ([a = b ? yield : c]) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ([a = b ? yield : c]) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ([a = new tag\`\${x}\${yield}\`]) => {} } 1`] = `
+"SyntaxError [1:36-1:41]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ([a = new tag\`\${x}\${yield}\`]) => {} }
+    |                                     ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ({a = b ? yield : c}) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ({a = b ? yield : c}) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ({a = tag\`\${yield}\`}) => {} } 1`] = `
+"SyntaxError [1:28-1:33]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ({a = tag\`\${yield}\`}) => {} }
+    |                             ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { ({a = yield async (x) => 1}) => {} } 1`] = `
+"SyntaxError [1:22-1:27]: Yield expression not allowed in formal parameter
+> 1 | function* g() { ({a = yield async (x) => 1}) => {} }
+    |                       ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (\`\${yield}\`, [])) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (\`\${yield}\`, [])) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (1, yield [])) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (1, yield [])) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (1, yield)) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (1, yield)) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (1, yield), b = async () => 1) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (1, yield), b = async () => 1) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (1, yield, [])) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (1, yield, [])) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = (b ? yield : c)) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = (b ? yield : c)) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [...(yield)]) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [...(yield)]) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [...b = yield]) => {} } 1`] = `
+"SyntaxError [1:29-1:34]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [...b = yield]) => {} }
+    |                              ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [...yield b]) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [...yield b]) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [...yield]) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [...yield]) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [yield, {m(c) {}}]) => {} } 1`] = `
+"SyntaxError [1:22-1:27]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [yield, {m(c) {}}]) => {} }
+    |                       ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = [yield, function(c = 1) {}]) => {} } 1`] = `
+"SyntaxError [1:22-1:27]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = [yield, function(c = 1) {}]) => {} }
+    |                       ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = \`\${x}\${yield b}\`) => {} } 1`] = `
+"SyntaxError [1:28-1:33]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = \`\${x}\${yield b}\`) => {} }
+    |                             ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = \`\${yield}\`) => {} } 1`] = `
+"SyntaxError [1:24-1:29]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = \`\${yield}\`) => {} }
+    |                         ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = {...[yield]}) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = {...[yield]}) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = {...yield}) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = {...yield}) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(...yield)) => {} } 1`] = `
+"SyntaxError [1:30-1:35]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(...yield)) => {} }
+    |                               ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(\`\${yield}\`)) => {} } 1`] = `
+"SyntaxError [1:30-1:35]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(\`\${yield}\`)) => {} }
+    |                               ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(\`\${yield}\`, [])) => {} } 1`] = `
+"SyntaxError [1:30-1:35]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(\`\${yield}\`, [])) => {} }
+    |                               ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(1, f(yield))) => {} } 1`] = `
+"SyntaxError [1:32-1:37]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(1, f(yield))) => {} }
+    |                                 ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(b, ...(yield))) => {} } 1`] = `
+"SyntaxError [1:34-1:39]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(b, ...(yield))) => {} }
+    |                                   ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(yield, ...(c), 1)) => {} } 1`] = `
+"SyntaxError [1:27-1:32]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(yield, ...(c), 1)) => {} }
+    |                            ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(yield, ...b)) => {} } 1`] = `
+"SyntaxError [1:27-1:32]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(yield, ...b)) => {} }
+    |                            ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = async(yield, [], 1)) => {} } 1`] = `
+"SyntaxError [1:27-1:32]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = async(yield, [], 1)) => {} }
+    |                            ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = b ? c : yield) => {} } 1`] = `
+"SyntaxError [1:29-1:34]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = b ? c : yield) => {} }
+    |                              ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = b ? yield : c) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = b ? yield : c) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = b ? yield 1 : c) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = b ? yield 1 : c) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = b.c(yield)) => {} } 1`] = `
+"SyntaxError [1:25-1:30]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = b.c(yield)) => {} }
+    |                          ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = b?.c(yield)) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = b?.c(yield)) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f(...yield)) => {} } 1`] = `
+"SyntaxError [1:26-1:31]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f(...yield)) => {} }
+    |                           ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f(yield, [])) => {} } 1`] = `
+"SyntaxError [1:23-1:28]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f(yield, [])) => {} }
+    |                        ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f(yield, {m(c) {}})) => {} } 1`] = `
+"SyntaxError [1:23-1:28]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f(yield, {m(c) {}})) => {} }
+    |                        ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f(yield, async (x) => 1)) => {} } 1`] = `
+"SyntaxError [1:23-1:28]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f(yield, async (x) => 1)) => {} }
+    |                        ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f(yield, function(c) {})) => {} } 1`] = `
+"SyntaxError [1:23-1:28]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f(yield, function(c) {})) => {} }
+    |                        ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = f?.(...yield)) => {} } 1`] = `
+"SyntaxError [1:28-1:33]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = f?.(...yield)) => {} }
+    |                             ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = new f(...yield)) => {} } 1`] = `
+"SyntaxError [1:30-1:35]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = new f(...yield)) => {} }
+    |                               ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield []) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield []) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield {}) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield {}) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield async (x) => 1) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield async (x) => 1) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield async (x) => await b) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield async (x) => await b) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield async(1, x)) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield async(1, x)) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (a = yield async(x)) => {} } 1`] = `
+"SyntaxError [1:21-1:26]: Yield expression not allowed in formal parameter
+> 1 | function* g() { (a = yield async(x)) => {} }
+    |                      ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (function yield() {}) } 1`] = `
 "SyntaxError [1:26-1:31]: Unexpected strict mode reserved word
 > 1 | function* g() { (function yield() {}) }
     |                           ^^^^^ Unexpected strict mode reserved word"
 `;
 
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { (yield
+(x)) } 1`] = `
+"SyntaxError [2:0-2:1]: Expected ')'
+  1 | function* g() { (yield
+> 2 | (x)) }
+    | ^ Expected ')'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { [yield.x] } 1`] = `
+"SyntaxError [1:22-1:23]: Unexpected token: '.'
+> 1 | function* g() { [yield.x] }
+    |                       ^ Unexpected token: '.'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { async (a = \`\${yield}\`) => {} } 1`] = `
+"SyntaxError [1:30-1:35]: Yield expression not allowed in formal parameter
+> 1 | function* g() { async (a = \`\${yield}\`) => {} }
+    |                               ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { async (a = b ? yield : c) => {} } 1`] = `
+"SyntaxError [1:31-1:36]: Yield expression not allowed in formal parameter
+> 1 | function* g() { async (a = b ? yield : c) => {} }
+    |                                ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { async (a = f(...yield)) => {} } 1`] = `
+"SyntaxError [1:32-1:37]: Yield expression not allowed in formal parameter
+> 1 | function* g() { async (a = f(...yield)) => {} }
+    |                                 ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { async (a = yield async (x) => 1) => {} } 1`] = `
+"SyntaxError [1:27-1:32]: Yield expression not allowed in formal parameter
+> 1 | function* g() { async (a = yield async (x) => 1) => {} }
+    |                            ^^^^^ Yield expression not allowed in formal parameter"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { f(yield == 1) } 1`] = `
+"SyntaxError [1:24-1:26]: Unexpected token: '=='
+> 1 | function* g() { f(yield == 1) }
+    |                         ^^ Unexpected token: '=='"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield
+.x } 1`] = `
+"SyntaxError [2:0-2:1]: Unexpected token: '.'
+  1 | function* g() { yield
+> 2 | .x }
+    | ^ Unexpected token: '.'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield
+> 1 } 1`] = `
+"SyntaxError [2:0-2:1]: Unexpected token: '>'
+  1 | function* g() { yield
+> 2 | > 1 }
+    | ^ Unexpected token: '>'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield ** 2 } 1`] = `
+"SyntaxError [1:22-1:24]: Unexpected token: '**'
+> 1 | function* g() { yield ** 2 }
+    |                       ^^ Unexpected token: '**'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield > 1 } 1`] = `
+"SyntaxError [1:22-1:23]: Unexpected token: '>'
+> 1 | function* g() { yield > 1 }
+    |                       ^ Unexpected token: '>'"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield ?? x } 1`] = `
+"SyntaxError [1:22-1:24]: Unexpected token: '??'
+> 1 | function* g() { yield ?? x }
+    |                       ^^ Unexpected token: '??'"
+`;
+
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield 3 + yield 4; } 1`] = `
-"SyntaxError [1:32-1:33]: Invalid left-hand side in assignment
+"SyntaxError [1:26-1:31]: Invalid left-hand side in assignment
 > 1 | function* g() { yield 3 + yield 4; }
-    |                                 ^ Invalid left-hand side in assignment"
+    |                           ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield 3 + yield; } 1`] = `
-"SyntaxError [1:31-1:32]: Invalid left-hand side in assignment
+"SyntaxError [1:26-1:31]: Invalid left-hand side in assignment
 > 1 | function* g() { yield 3 + yield; }
-    |                                ^ Invalid left-hand side in assignment"
+    |                           ^^^^^ Invalid left-hand side in assignment"
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (fail) > function* g() { yield?.x } 1`] = `
+"SyntaxError [1:21-1:23]: Unexpected token: '?.'
+> 1 | function* g() { yield?.x }
+    |                      ^^ Unexpected token: '?.'"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { (yield) = 10; } 1`] = `
-"SyntaxError [1:25-1:26]: Invalid left-hand side in assignment
+"SyntaxError [1:17-1:24]: Invalid left-hand side in assignment
 > 1 | function* gf() { (yield) = 10; }
-    |                          ^ Invalid left-hand side in assignment"
+    |                  ^^^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { (yield)++; } 1`] = `
@@ -939,39 +1329,39 @@ exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { (yi
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { +yield 2; } 1`] = `
-"SyntaxError [1:24-1:25]: Invalid left-hand side in assignment
+"SyntaxError [1:18-1:23]: Invalid left-hand side in assignment
 > 1 | function* gf() { +yield 2; }
-    |                         ^ Invalid left-hand side in assignment"
+    |                   ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { +yield; } 1`] = `
-"SyntaxError [1:23-1:24]: Invalid left-hand side in assignment
+"SyntaxError [1:18-1:23]: Invalid left-hand side in assignment
 > 1 | function* gf() { +yield; }
-    |                        ^ Invalid left-hand side in assignment"
+    |                   ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { +yield; } 2`] = `
-"SyntaxError [1:23-1:24]: Invalid left-hand side in assignment
+"SyntaxError [1:18-1:23]: Invalid left-hand side in assignment
 > 1 | function* gf() { +yield; }
-    |                        ^ Invalid left-hand side in assignment"
+    |                   ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { 1 + yield 2; } 1`] = `
-"SyntaxError [1:27-1:28]: Invalid left-hand side in assignment
+"SyntaxError [1:21-1:26]: Invalid left-hand side in assignment
 > 1 | function* gf() { 1 + yield 2; }
-    |                            ^ Invalid left-hand side in assignment"
+    |                      ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { 1 + yield* "foo"; } 1`] = `
-"SyntaxError [1:26-1:27]: Invalid left-hand side in assignment
+"SyntaxError [1:21-1:26]: Invalid left-hand side in assignment
 > 1 | function* gf() { 1 + yield* "foo"; }
-    |                           ^ Invalid left-hand side in assignment"
+    |                      ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { 1 + yield; } 1`] = `
-"SyntaxError [1:26-1:27]: Invalid left-hand side in assignment
+"SyntaxError [1:21-1:26]: Invalid left-hand side in assignment
 > 1 | function* gf() { 1 + yield; }
-    |                           ^ Invalid left-hand side in assignment"
+    |                      ^^^^^ Invalid left-hand side in assignment"
 `;
 
 exports[`Expressions - Yield > Expressions - Yield (fail) > function* gf() { class yield { } } 1`] = `
@@ -2233,6 +2623,73 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > ({yield} = x) 1`] = 
           "type": "Identifier",
         },
         "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > (a = [...yield], b = f(...yield)) => {} 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "async": false,
+        "body": {
+          "body": [],
+          "type": "BlockStatement",
+        },
+        "expression": false,
+        "generator": false,
+        "params": [
+          {
+            "left": {
+              "name": "a",
+              "type": "Identifier",
+            },
+            "right": {
+              "elements": [
+                {
+                  "argument": {
+                    "name": "yield",
+                    "type": "Identifier",
+                  },
+                  "type": "SpreadElement",
+                },
+              ],
+              "type": "ArrayExpression",
+            },
+            "type": "AssignmentPattern",
+          },
+          {
+            "left": {
+              "name": "b",
+              "type": "Identifier",
+            },
+            "right": {
+              "arguments": [
+                {
+                  "argument": {
+                    "name": "yield",
+                    "type": "Identifier",
+                  },
+                  "type": "SpreadElement",
+                },
+              ],
+              "callee": {
+                "name": "f",
+                "type": "Identifier",
+              },
+              "optional": false,
+              "type": "CallExpression",
+            },
+            "type": "AssignmentPattern",
+          },
+        ],
+        "type": "ArrowFunctionExpression",
       },
       "type": "ExpressionStatement",
     },
@@ -4362,6 +4819,180 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > await: yield 1`] = `
     },
   ],
   "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > class C { #x; *m(o) { yield #x in o; } } 1`] = `
+{
+  "body": [
+    {
+      "body": {
+        "body": [
+          {
+            "computed": false,
+            "end": 13,
+            "key": {
+              "end": 12,
+              "name": "x",
+              "range": [
+                10,
+                12,
+              ],
+              "start": 10,
+              "type": "PrivateIdentifier",
+            },
+            "range": [
+              10,
+              13,
+            ],
+            "start": 10,
+            "static": false,
+            "type": "PropertyDefinition",
+            "value": null,
+          },
+          {
+            "computed": false,
+            "end": 38,
+            "key": {
+              "end": 16,
+              "name": "m",
+              "range": [
+                15,
+                16,
+              ],
+              "start": 15,
+              "type": "Identifier",
+            },
+            "kind": "method",
+            "range": [
+              14,
+              38,
+            ],
+            "start": 14,
+            "static": false,
+            "type": "MethodDefinition",
+            "value": {
+              "async": false,
+              "body": {
+                "body": [
+                  {
+                    "end": 36,
+                    "expression": {
+                      "argument": {
+                        "end": 35,
+                        "left": {
+                          "end": 30,
+                          "name": "x",
+                          "range": [
+                            28,
+                            30,
+                          ],
+                          "start": 28,
+                          "type": "PrivateIdentifier",
+                        },
+                        "operator": "in",
+                        "range": [
+                          28,
+                          35,
+                        ],
+                        "right": {
+                          "end": 35,
+                          "name": "o",
+                          "range": [
+                            34,
+                            35,
+                          ],
+                          "start": 34,
+                          "type": "Identifier",
+                        },
+                        "start": 28,
+                        "type": "BinaryExpression",
+                      },
+                      "delegate": false,
+                      "end": 35,
+                      "range": [
+                        22,
+                        35,
+                      ],
+                      "start": 22,
+                      "type": "YieldExpression",
+                    },
+                    "range": [
+                      22,
+                      36,
+                    ],
+                    "start": 22,
+                    "type": "ExpressionStatement",
+                  },
+                ],
+                "end": 38,
+                "range": [
+                  20,
+                  38,
+                ],
+                "start": 20,
+                "type": "BlockStatement",
+              },
+              "end": 38,
+              "generator": true,
+              "id": null,
+              "params": [
+                {
+                  "end": 18,
+                  "name": "o",
+                  "range": [
+                    17,
+                    18,
+                  ],
+                  "start": 17,
+                  "type": "Identifier",
+                },
+              ],
+              "range": [
+                16,
+                38,
+              ],
+              "start": 16,
+              "type": "FunctionExpression",
+            },
+          },
+        ],
+        "end": 40,
+        "range": [
+          8,
+          40,
+        ],
+        "start": 8,
+        "type": "ClassBody",
+      },
+      "end": 40,
+      "id": {
+        "end": 7,
+        "name": "C",
+        "range": [
+          6,
+          7,
+        ],
+        "start": 6,
+        "type": "Identifier",
+      },
+      "range": [
+        0,
+        40,
+      ],
+      "start": 0,
+      "superClass": null,
+      "type": "ClassDeclaration",
+    },
+  ],
+  "end": 40,
+  "range": [
+    0,
+    40,
+  ],
+  "sourceType": "script",
+  "start": 0,
   "type": "Program",
 }
 `;
@@ -10080,6 +10711,75 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > function foo() {++yi
 }
 `;
 
+exports[`Expressions - Yield > Expressions - Yield (pass) > function g() { x = (a = b ? yield : c) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "x",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "async": false,
+                "body": {
+                  "body": [],
+                  "type": "BlockStatement",
+                },
+                "expression": false,
+                "generator": false,
+                "params": [
+                  {
+                    "left": {
+                      "name": "a",
+                      "type": "Identifier",
+                    },
+                    "right": {
+                      "alternate": {
+                        "name": "c",
+                        "type": "Identifier",
+                      },
+                      "consequent": {
+                        "name": "yield",
+                        "type": "Identifier",
+                      },
+                      "test": {
+                        "name": "b",
+                        "type": "Identifier",
+                      },
+                      "type": "ConditionalExpression",
+                    },
+                    "type": "AssignmentPattern",
+                  },
+                ],
+                "type": "ArrowFunctionExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": false,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Expressions - Yield > Expressions - Yield (pass) > function yield(yield) { yield: yield (yield + yield(0)); } 1`] = `
 {
   "body": [
@@ -10970,6 +11670,1338 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > function* foo(a, b, 
 }
 `;
 
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = (1, yield)) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "expressions": [
+                  {
+                    "type": "Literal",
+                    "value": 1,
+                  },
+                  {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                ],
+                "type": "SequenceExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = (1, yield, [])) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "expressions": [
+                  {
+                    "type": "Literal",
+                    "value": 1,
+                  },
+                  {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                  {
+                    "elements": [],
+                    "type": "ArrayExpression",
+                  },
+                ],
+                "type": "SequenceExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = [...yield]) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "elements": [
+                  {
+                    "argument": {
+                      "argument": null,
+                      "delegate": false,
+                      "type": "YieldExpression",
+                    },
+                    "type": "SpreadElement",
+                  },
+                ],
+                "type": "ArrayExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = \`\${yield}\`) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "expressions": [
+                  {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                ],
+                "quasis": [
+                  {
+                    "tail": false,
+                    "type": "TemplateElement",
+                    "value": {
+                      "cooked": "",
+                      "raw": "",
+                    },
+                  },
+                  {
+                    "tail": true,
+                    "type": "TemplateElement",
+                    "value": {
+                      "cooked": "",
+                      "raw": "",
+                    },
+                  },
+                ],
+                "type": "TemplateLiteral",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = {m([b = \`\${yield}\`]) {}}) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "properties": [
+                      {
+                        "computed": false,
+                        "key": {
+                          "name": "m",
+                          "type": "Identifier",
+                        },
+                        "kind": "init",
+                        "method": true,
+                        "shorthand": false,
+                        "type": "Property",
+                        "value": {
+                          "async": false,
+                          "body": {
+                            "body": [],
+                            "type": "BlockStatement",
+                          },
+                          "generator": false,
+                          "id": null,
+                          "params": [
+                            {
+                              "elements": [
+                                {
+                                  "left": {
+                                    "name": "b",
+                                    "type": "Identifier",
+                                  },
+                                  "right": {
+                                    "expressions": [
+                                      {
+                                        "name": "yield",
+                                        "type": "Identifier",
+                                      },
+                                    ],
+                                    "quasis": [
+                                      {
+                                        "tail": false,
+                                        "type": "TemplateElement",
+                                        "value": {
+                                          "cooked": "",
+                                          "raw": "",
+                                        },
+                                      },
+                                      {
+                                        "tail": true,
+                                        "type": "TemplateElement",
+                                        "value": {
+                                          "cooked": "",
+                                          "raw": "",
+                                        },
+                                      },
+                                    ],
+                                    "type": "TemplateLiteral",
+                                  },
+                                  "type": "AssignmentPattern",
+                                },
+                              ],
+                              "type": "ArrayPattern",
+                            },
+                          ],
+                          "type": "FunctionExpression",
+                        },
+                      },
+                    ],
+                    "type": "ObjectExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = {m([b = yield]) {}}) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "properties": [
+                      {
+                        "computed": false,
+                        "key": {
+                          "name": "m",
+                          "type": "Identifier",
+                        },
+                        "kind": "init",
+                        "method": true,
+                        "shorthand": false,
+                        "type": "Property",
+                        "value": {
+                          "async": false,
+                          "body": {
+                            "body": [],
+                            "type": "BlockStatement",
+                          },
+                          "generator": false,
+                          "id": null,
+                          "params": [
+                            {
+                              "elements": [
+                                {
+                                  "left": {
+                                    "name": "b",
+                                    "type": "Identifier",
+                                  },
+                                  "right": {
+                                    "name": "yield",
+                                    "type": "Identifier",
+                                  },
+                                  "type": "AssignmentPattern",
+                                },
+                              ],
+                              "type": "ArrayPattern",
+                            },
+                          ],
+                          "type": "FunctionExpression",
+                        },
+                      },
+                    ],
+                    "type": "ObjectExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = async (x) => yield) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "async": true,
+                    "body": {
+                      "name": "yield",
+                      "type": "Identifier",
+                    },
+                    "expression": true,
+                    "generator": false,
+                    "params": [
+                      {
+                        "name": "x",
+                        "type": "Identifier",
+                      },
+                    ],
+                    "type": "ArrowFunctionExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = async(yield, [], 1)) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "arguments": [
+                  {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                  {
+                    "elements": [],
+                    "type": "ArrayExpression",
+                  },
+                  {
+                    "type": "Literal",
+                    "value": 1,
+                  },
+                ],
+                "callee": {
+                  "name": "async",
+                  "type": "Identifier",
+                },
+                "optional": false,
+                "type": "CallExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = b.c(yield)) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "arguments": [
+                  {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                ],
+                "callee": {
+                  "computed": false,
+                  "object": {
+                    "name": "b",
+                    "type": "Identifier",
+                  },
+                  "optional": false,
+                  "property": {
+                    "name": "c",
+                    "type": "Identifier",
+                  },
+                  "type": "MemberExpression",
+                },
+                "optional": false,
+                "type": "CallExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = function(b = [...yield]) {}) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "async": false,
+                    "body": {
+                      "body": [],
+                      "type": "BlockStatement",
+                    },
+                    "generator": false,
+                    "id": null,
+                    "params": [
+                      {
+                        "left": {
+                          "name": "b",
+                          "type": "Identifier",
+                        },
+                        "right": {
+                          "elements": [
+                            {
+                              "argument": {
+                                "name": "yield",
+                                "type": "Identifier",
+                              },
+                              "type": "SpreadElement",
+                            },
+                          ],
+                          "type": "ArrayExpression",
+                        },
+                        "type": "AssignmentPattern",
+                      },
+                    ],
+                    "type": "FunctionExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = function(b = \`\${yield}\`) {}) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "async": false,
+                    "body": {
+                      "body": [],
+                      "type": "BlockStatement",
+                    },
+                    "generator": false,
+                    "id": null,
+                    "params": [
+                      {
+                        "left": {
+                          "name": "b",
+                          "type": "Identifier",
+                        },
+                        "right": {
+                          "expressions": [
+                            {
+                              "name": "yield",
+                              "type": "Identifier",
+                            },
+                          ],
+                          "quasis": [
+                            {
+                              "tail": false,
+                              "type": "TemplateElement",
+                              "value": {
+                                "cooked": "",
+                                "raw": "",
+                              },
+                            },
+                            {
+                              "tail": true,
+                              "type": "TemplateElement",
+                              "value": {
+                                "cooked": "",
+                                "raw": "",
+                              },
+                            },
+                          ],
+                          "type": "TemplateLiteral",
+                        },
+                        "type": "AssignmentPattern",
+                      },
+                    ],
+                    "type": "FunctionExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = function(b = yield) {}) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "async": false,
+                    "body": {
+                      "body": [],
+                      "type": "BlockStatement",
+                    },
+                    "generator": false,
+                    "id": null,
+                    "params": [
+                      {
+                        "left": {
+                          "name": "b",
+                          "type": "Identifier",
+                        },
+                        "right": {
+                          "name": "yield",
+                          "type": "Identifier",
+                        },
+                        "type": "AssignmentPattern",
+                      },
+                    ],
+                    "type": "FunctionExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = tag\`\${function* () { yield }}\`) => {} } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "body": [],
+                "type": "BlockStatement",
+              },
+              "expression": false,
+              "generator": false,
+              "params": [
+                {
+                  "left": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "right": {
+                    "quasi": {
+                      "expressions": [
+                        {
+                          "async": false,
+                          "body": {
+                            "body": [
+                              {
+                                "expression": {
+                                  "argument": null,
+                                  "delegate": false,
+                                  "type": "YieldExpression",
+                                },
+                                "type": "ExpressionStatement",
+                              },
+                            ],
+                            "type": "BlockStatement",
+                          },
+                          "generator": true,
+                          "id": null,
+                          "params": [],
+                          "type": "FunctionExpression",
+                        },
+                      ],
+                      "quasis": [
+                        {
+                          "tail": false,
+                          "type": "TemplateElement",
+                          "value": {
+                            "cooked": "",
+                            "raw": "",
+                          },
+                        },
+                        {
+                          "tail": true,
+                          "type": "TemplateElement",
+                          "value": {
+                            "cooked": "",
+                            "raw": "",
+                          },
+                        },
+                      ],
+                      "type": "TemplateLiteral",
+                    },
+                    "tag": {
+                      "name": "tag",
+                      "type": "Identifier",
+                    },
+                    "type": "TaggedTemplateExpression",
+                  },
+                  "type": "AssignmentPattern",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = yield []) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "argument": {
+                  "elements": [],
+                  "type": "ArrayExpression",
+                },
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a = yield async (x) => 1) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "argument": {
+                  "async": true,
+                  "body": {
+                    "type": "Literal",
+                    "value": 1,
+                  },
+                  "expression": true,
+                  "generator": false,
+                  "params": [
+                    {
+                      "name": "x",
+                      "type": "Identifier",
+                    },
+                  ],
+                  "type": "ArrowFunctionExpression",
+                },
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (a ? yield : b) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "alternate": {
+                "name": "b",
+                "type": "Identifier",
+              },
+              "consequent": {
+                "argument": null,
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "test": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "type": "ConditionalExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (yield async (x) => 1, (a) => {}) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "expressions": [
+                {
+                  "argument": {
+                    "async": true,
+                    "body": {
+                      "type": "Literal",
+                      "value": 1,
+                    },
+                    "expression": true,
+                    "generator": false,
+                    "params": [
+                      {
+                        "name": "x",
+                        "type": "Identifier",
+                      },
+                    ],
+                    "type": "ArrowFunctionExpression",
+                  },
+                  "delegate": false,
+                  "type": "YieldExpression",
+                },
+                {
+                  "async": false,
+                  "body": {
+                    "body": [],
+                    "type": "BlockStatement",
+                  },
+                  "expression": false,
+                  "generator": false,
+                  "params": [
+                    {
+                      "name": "a",
+                      "type": "Identifier",
+                    },
+                  ],
+                  "type": "ArrowFunctionExpression",
+                },
+              ],
+              "type": "SequenceExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (yield).x } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "computed": false,
+              "object": {
+                "argument": null,
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "optional": false,
+              "property": {
+                "name": "x",
+                "type": "Identifier",
+              },
+              "type": "MemberExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (yield); ({a} = b); (c) => 1 } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "left": {
+                "properties": [
+                  {
+                    "computed": false,
+                    "key": {
+                      "name": "a",
+                      "type": "Identifier",
+                    },
+                    "kind": "init",
+                    "method": false,
+                    "shorthand": true,
+                    "type": "Property",
+                    "value": {
+                      "name": "a",
+                      "type": "Identifier",
+                    },
+                  },
+                ],
+                "type": "ObjectPattern",
+              },
+              "operator": "=",
+              "right": {
+                "name": "b",
+                "type": "Identifier",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "type": "Literal",
+                "value": 1,
+              },
+              "expression": true,
+              "generator": false,
+              "params": [
+                {
+                  "name": "c",
+                  "type": "Identifier",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { (yield); [a] = b; (c) => 1 } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "left": {
+                "elements": [
+                  {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                ],
+                "type": "ArrayPattern",
+              },
+              "operator": "=",
+              "right": {
+                "name": "b",
+                "type": "Identifier",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "type": "Literal",
+                "value": 1,
+              },
+              "expression": true,
+              "generator": false,
+              "params": [
+                {
+                  "name": "c",
+                  "type": "Identifier",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
 exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { exprValue = yield * {}; } 1`] = `
 {
   "body": [
@@ -10993,6 +13025,410 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { expr
                 "type": "YieldExpression",
               },
               "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { f(...yield); (a) => 1 } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "arguments": [
+                {
+                  "argument": {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                  "type": "SpreadElement",
+                },
+              ],
+              "callee": {
+                "name": "f",
+                "type": "Identifier",
+              },
+              "optional": false,
+              "type": "CallExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "async": false,
+              "body": {
+                "type": "Literal",
+                "value": 1,
+              },
+              "expression": true,
+              "generator": false,
+              "params": [
+                {
+                  "name": "a",
+                  "type": "Identifier",
+                },
+              ],
+              "type": "ArrowFunctionExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { x = (x = a ? yield : b) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "x",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "left": {
+                  "name": "x",
+                  "type": "Identifier",
+                },
+                "operator": "=",
+                "right": {
+                  "alternate": {
+                    "name": "b",
+                    "type": "Identifier",
+                  },
+                  "consequent": {
+                    "argument": null,
+                    "delegate": false,
+                    "type": "YieldExpression",
+                  },
+                  "test": {
+                    "name": "a",
+                    "type": "Identifier",
+                  },
+                  "type": "ConditionalExpression",
+                },
+                "type": "AssignmentExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { x = yield
+[y] } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "left": {
+                "name": "x",
+                "type": "Identifier",
+              },
+              "operator": "=",
+              "right": {
+                "argument": null,
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "type": "AssignmentExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "elements": [
+                {
+                  "name": "y",
+                  "type": "Identifier",
+                },
+              ],
+              "type": "ArrayExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield
+(x) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "end": 21,
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "end": 21,
+              "range": [
+                16,
+                21,
+              ],
+              "start": 16,
+              "type": "YieldExpression",
+            },
+            "range": [
+              16,
+              21,
+            ],
+            "start": 16,
+            "type": "ExpressionStatement",
+          },
+          {
+            "end": 25,
+            "expression": {
+              "end": 24,
+              "name": "x",
+              "range": [
+                23,
+                24,
+              ],
+              "start": 23,
+              "type": "Identifier",
+            },
+            "range": [
+              22,
+              25,
+            ],
+            "start": 22,
+            "type": "ExpressionStatement",
+          },
+        ],
+        "end": 27,
+        "range": [
+          14,
+          27,
+        ],
+        "start": 14,
+        "type": "BlockStatement",
+      },
+      "end": 27,
+      "generator": true,
+      "id": {
+        "end": 11,
+        "name": "g",
+        "range": [
+          10,
+          11,
+        ],
+        "start": 10,
+        "type": "Identifier",
+      },
+      "params": [],
+      "range": [
+        0,
+        27,
+      ],
+      "start": 0,
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "end": 27,
+  "range": [
+    0,
+    27,
+  ],
+  "sourceType": "script",
+  "start": 0,
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield
++x } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "argument": {
+                "name": "x",
+                "type": "Identifier",
+              },
+              "operator": "+",
+              "prefix": true,
+              "type": "UnaryExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield
+[x] } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "elements": [
+                {
+                  "name": "x",
+                  "type": "Identifier",
+                },
+              ],
+              "type": "ArrayExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield
+\`x\` } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": null,
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "expressions": [],
+              "quasis": [
+                {
+                  "tail": true,
+                  "type": "TemplateElement",
+                  "value": {
+                    "cooked": "x",
+                    "raw": "x",
+                  },
+                },
+              ],
+              "type": "TemplateLiteral",
             },
             "type": "ExpressionStatement",
           },
@@ -11224,6 +13660,105 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yiel
   ],
   "sourceType": "script",
   "start": 0,
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield x => {}
+(y) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": {
+                "async": false,
+                "body": {
+                  "body": [],
+                  "type": "BlockStatement",
+                },
+                "expression": false,
+                "generator": false,
+                "params": [
+                  {
+                    "name": "x",
+                    "type": "Identifier",
+                  },
+                ],
+                "type": "ArrowFunctionExpression",
+              },
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "name": "y",
+              "type": "Identifier",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > function* g() { yield yield
+(x) } 1`] = `
+{
+  "body": [
+    {
+      "async": false,
+      "body": {
+        "body": [
+          {
+            "expression": {
+              "argument": {
+                "argument": null,
+                "delegate": false,
+                "type": "YieldExpression",
+              },
+              "delegate": false,
+              "type": "YieldExpression",
+            },
+            "type": "ExpressionStatement",
+          },
+          {
+            "expression": {
+              "name": "x",
+              "type": "Identifier",
+            },
+            "type": "ExpressionStatement",
+          },
+        ],
+        "type": "BlockStatement",
+      },
+      "generator": true,
+      "id": {
+        "name": "g",
+        "type": "Identifier",
+      },
+      "params": [],
+      "type": "FunctionDeclaration",
+    },
+  ],
+  "sourceType": "script",
   "type": "Program",
 }
 `;
@@ -15309,6 +17844,60 @@ exports[`Expressions - Yield > Expressions - Yield (pass) > var o = { *gf() { sw
       ],
       "kind": "var",
       "type": "VariableDeclaration",
+    },
+  ],
+  "sourceType": "script",
+  "type": "Program",
+}
+`;
+
+exports[`Expressions - Yield > Expressions - Yield (pass) > x = async (a = b ? yield : c) => {} 1`] = `
+{
+  "body": [
+    {
+      "expression": {
+        "left": {
+          "name": "x",
+          "type": "Identifier",
+        },
+        "operator": "=",
+        "right": {
+          "async": true,
+          "body": {
+            "body": [],
+            "type": "BlockStatement",
+          },
+          "expression": false,
+          "generator": false,
+          "params": [
+            {
+              "left": {
+                "name": "a",
+                "type": "Identifier",
+              },
+              "right": {
+                "alternate": {
+                  "name": "c",
+                  "type": "Identifier",
+                },
+                "consequent": {
+                  "name": "yield",
+                  "type": "Identifier",
+                },
+                "test": {
+                  "name": "b",
+                  "type": "Identifier",
+                },
+                "type": "ConditionalExpression",
+              },
+              "type": "AssignmentPattern",
+            },
+          ],
+          "type": "ArrowFunctionExpression",
+        },
+        "type": "AssignmentExpression",
+      },
+      "type": "ExpressionStatement",
     },
   ],
   "sourceType": "script",

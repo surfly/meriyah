@@ -118,6 +118,21 @@ describe('Miscellaneous - JSX', () => {
   }
 
   fail('Miscellaneous - JSX (fail)', [
+    { code: '<a/> = 1', options: { jsx: true } },
+    { code: '<a/> += 1', options: { jsx: true } },
+    { code: '<></> = 1', options: { jsx: true } },
+    { code: '<a/>++', options: { jsx: true } },
+    { code: '<a></a>--', options: { jsx: true } },
+    { code: '++<a/>', options: { jsx: true } },
+    { code: '(<a/>) = 1', options: { jsx: true } },
+    { code: '[<a/>] = b', options: { jsx: true } },
+    { code: '[<a/> = 1] = b', options: { jsx: true } },
+    { code: '[...<a/>] = b', options: { jsx: true } },
+    { code: '({ x: <a/> } = b)', options: { jsx: true } },
+    { code: '({ ...<a/> } = b)', options: { jsx: true } },
+    { code: 'for (<a/> of b);', options: { jsx: true } },
+    { code: 'for (<a/> in b);', options: { jsx: true } },
+    { code: '<!--ccc-->', options: { jsx: true } },
     '<',
     '<foo',
     '>',
@@ -145,6 +160,11 @@ describe('Miscellaneous - JSX', () => {
     { code: '</>', options: { jsx: true } },
     { code: '<a/!', options: { jsx: true } },
     { code: '<img src={}>', options: { jsx: true } },
+    { code: '<a b={...c} />', options: { jsx: true } },
+    { code: '<a b={...c}></a>', options: { jsx: true } },
+    { code: '<a {...b} c={...d} />', options: { jsx: true } },
+    { code: '<a b:c={...d} />', options: { jsx: true } },
+    { code: '<a b={<c d={...e} />} />', options: { jsx: true } },
     { code: '<a b=: />', options: { jsx: true } },
     { code: '<xyz. />', options: { jsx: true } },
     { code: '<.abc />', options: { jsx: true } },
@@ -157,6 +177,8 @@ describe('Miscellaneous - JSX', () => {
     { code: '<a:b></c:d>', options: { jsx: true } },
     { code: '<a:x></b:x>', options: { jsx: true } },
     { code: '<x:a></x:b>', options: { jsx: true } },
+    { code: '<a:b-c></a:b-d>', options: { jsx: true } },
+    { code: '<a:b-c></a:b>', options: { jsx: true } },
     { code: '<foo.bar></foo.baz>', options: { jsx: true } },
     { code: '<chinese:alladinfoo.bar></foo.baz>', options: { jsx: true } },
     { code: '<foo:bar></foo.baz>', options: { jsx: true } },
@@ -214,7 +236,19 @@ describe('Miscellaneous - JSX', () => {
   ]);
 
   pass('Miscellaneous - JSX (pass)', [
-    { code: '<!--ccc-->', options: { jsx: true } },
+    { code: '<a b=<></>></a>', options: { jsx: true } },
+    { code: '<a b=<></>>x</a>', options: { jsx: true } },
+    { code: '<a b=<></> c=<></>></a>', options: { jsx: true } },
+    { code: '<a b=<><c/></>></a>', options: { jsx: true } },
+    { code: 'x = <></>>1', options: { jsx: true } },
+    { code: 'x = <></>>=1', options: { jsx: true } },
+    { code: '<a/>.b = 1', options: { jsx: true } },
+    { code: '<a/>[b]++', options: { jsx: true } },
+    { code: '[<a/>.b] = c', options: { jsx: true } },
+    { code: '({ x: <a/>.b } = c)', options: { jsx: true } },
+    { code: 'for (<a/>.b of c);', options: { jsx: true } },
+    { code: 'x = [<a/>, <b/>]', options: { jsx: true } },
+    { code: '<!--ccc-->', options: { jsx: true, webcompat: true } },
     {
       code: outdent`
         class Columns extends React.Component {
@@ -373,6 +407,10 @@ describe('Miscellaneous - JSX', () => {
 
     { code: '<n:a />', options: { jsx: true, ranges: true } },
     { code: '<a:b><a:b></a:b></a:b>;', options: { jsx: true, ranges: true } },
+    { code: '<a:b-c />', options: { jsx: true, ranges: true } },
+    { code: '<a:b-c></a:b-c>', options: { jsx: true } },
+    { code: '<a-b:c-d e-f:g-h="1" />', options: { jsx: true } },
+    { code: '<a e:f-g />', options: { jsx: true, ranges: true } },
     { code: '<A aa={aa.bb.cc} bb={bb.cc.dd}><div>{aa.b}</div></A>', options: { jsx: true } },
 
     { code: 'var component = <Component {...props} />;', options: { jsx: true } },
@@ -542,6 +580,8 @@ describe('Miscellaneous - JSX', () => {
     { code: '<america state=<usa.california></usa.california> />', options: { jsx: true } },
     { code: '<america state=<a/> />', options: { jsx: true } },
     { code: '<div {...children}></div>', options: { jsx: true } },
+    { code: '<a b={[...c]} d={{...e}} f={g(...h)} />', options: { jsx: true } },
+    { code: '<a b={<c>{...d}</c>} />', options: { jsx: true } },
     { code: '<div {...a }>{...b}</div>', options: { jsx: true, loc: true } },
     { code: 'let e1 = <EmptyProp {...{}} />', options: { jsx: true } },
     { code: 'let e2 = <EmptyProp {...j} />', options: { jsx: true } },

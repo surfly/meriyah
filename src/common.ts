@@ -101,6 +101,7 @@ export const enum AssignmentTargetKind {
   None = 0,
   Simple = 1 << 0,
   Invalid = 1 << 1,
+  // A call in sloppy code with `webcompat` (B.3.9), only a target of `=` and compound assignment, never of destructuring
   WebCompat = 1 << 2,
 }
 
@@ -132,10 +133,8 @@ export const enum Flags {
   NonSimpleParameterList = 1 << 7,
   HasStrictReserved = 1 << 8,
   StrictEvalArguments = 1 << 9,
-  DisallowCall = 1 << 10,
   HasOptionalChaining = 1 << 11,
   EightAndNine = 1 << 12,
-  DisallowInvoke = 1 << 13,
 }
 
 export const enum HoistedClassFlags {
@@ -186,7 +185,17 @@ export function matchOrInsertSemicolon(parser: Parser, context: Context): void {
 
 export function isValidStrictMode(parser: Parser, index: number, tokenIndex: number, tokenValue: string): 0 | 1 {
   if (index - tokenIndex < 13 && tokenValue === 'use strict') {
-    if ((parser.getToken() & Token.IsAutoSemicolon) === Token.IsAutoSemicolon || parser.flags & Flags.NewLine) {
+    const token = parser.getToken();
+    if ((token & Token.IsAutoSemicolon) === Token.IsAutoSemicolon) return 1;
+    // A line break only ends the directive if the next token can't continue the expression,
+    // e.g. `"use strict"\n+1` is a single expression statement, not a directive.
+    if (
+      parser.flags & Flags.NewLine &&
+      (token & (Token.IsBinaryOp | Token.IsAssignOp | Token.IsMemberOrCallExpression)) === 0 &&
+      token !== Token.Comma &&
+      token !== Token.QuestionMark &&
+      token !== Token.Template
+    ) {
       return 1;
     }
   }
@@ -301,7 +310,7 @@ export function validateBindingIdentifier(
   skipEvalArgCheck: 0 | 1,
 ): void {
   if (context & Context.Strict) {
-    if ((t & Token.FutureReserved) === Token.FutureReserved) {
+    if ((t & Token.FutureReserved) === Token.FutureReserved || t === Token.EscapedFutureReserved) {
       parser.report(Errors.UnexpectedStrictReserved);
     }
 
@@ -353,11 +362,13 @@ export function validateFunctionName(parser: Parser, context: Context, t: Token)
     parser.report(Errors.KeywordNotId);
   }
 
-  if (context & (Context.InAwaitContext | Context.Module) && t === Token.AwaitKeyword) {
+  // The name of a function expression is scanned in the enclosing context, so an
+  // escaped `yield` or `await` here can still carry the keyword token
+  if (context & (Context.InAwaitContext | Context.Module) && (t & ~Token.IsEscaped) === Token.AwaitKeyword) {
     parser.report(Errors.AwaitIdentInModuleOrAsyncFunc);
   }
 
-  if (context & (Context.InYieldContext | Context.Strict) && t === Token.YieldKeyword) {
+  if (context & (Context.InYieldContext | Context.Strict) && (t & ~Token.IsEscaped) === Token.YieldKeyword) {
     parser.report(Errors.DisallowedInContext, 'yield');
   }
 }
@@ -465,7 +476,8 @@ export function isValidIdentifier(context: Context, t: Token): boolean {
     // Module code is also "strict mode code"
     if (context & Context.Module && t === Token.AwaitKeyword) return false;
     if (context & Context.InYieldContext && t === Token.YieldKeyword) return false;
-    return (t & Token.Contextual) === Token.Contextual;
+    // Generator bodies are not strict mode code: only `yield` is reserved there
+    if (context & Context.Strict) return (t & Token.Contextual) === Token.Contextual;
   }
 
   return (t & Token.Contextual) === Token.Contextual || (t & Token.FutureReserved) === Token.FutureReserved;
@@ -475,6 +487,11 @@ export function classifyIdentifier(parser: Parser, context: Context, t: Token): 
   if ((t & Token.IsEvalOrArguments) === Token.IsEvalOrArguments) {
     if (context & Context.Strict) parser.report(Errors.StrictEvalArguments);
     parser.flags |= Flags.StrictEvalArguments;
+  }
+
+  // `let` is a valid identifier in sloppy mode, but not a binding identifier in strict mode code
+  if (context & Context.Strict && (t & Token.Type) === (Token.LetKeyword & Token.Type)) {
+    parser.report(Errors.InvalidStrictLet);
   }
 
   if (!isValidIdentifier(context, t)) parser.report(Errors.Unexpected);

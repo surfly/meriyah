@@ -437,6 +437,13 @@ describe('Expressions - Array', () => {
   }
 
   fail('Expressions - Array (fail)', [
+    '[1, [a].b] = c',
+    '[a(), {}.b = 1] = c',
+    '[{a = 1}, [b].c]',
+    'for ([1, [a].b] of c);',
+    '[1 + 2] = x',
+    '["a" in b] = x',
+    '[...[1 + 2]] = x',
     '[(x.y) = [1/42]/=2]',
     '[[[[[[[[[[[[[[[[[[[[{a=b}]]]]]]]]]]]]]]]]]]]]',
     '[{}[x ? {zzz} : (z)] /= ...a]',
@@ -703,6 +710,23 @@ describe('Expressions - Array', () => {
     '[(a = b.call(c)) = ()]',
     '[(a = b.call(c)) = (a = b / 2)]',
     '[(a = async.call(c)) = (a = b / 2)]',
+    '[{}?.x + 1] = y',
+    '[{}?.x ? 1 : 2] = y',
+    // A call is only an assignment target for web compatibility, it can't be destructured into
+    { code: '[async()] = c', options: { webcompat: true } },
+    { code: '[async(a), b] = c', options: { webcompat: true } },
+    { code: '[async() = 1] = c', options: { webcompat: true } },
+    { code: '[f() = 1] = c', options: { webcompat: true } },
+    { code: '[f() = [a + b]] = c', options: { webcompat: true } },
+    { code: '[(f() = 1)] = c', options: { webcompat: true } },
+    { code: '[f() -= 1, a] = c', options: { webcompat: true } },
+    { code: '[{}() = 1] = c', options: { webcompat: true } },
+    { code: '[(f()) = 1] = c', options: { webcompat: true } },
+    { code: '["s".x()] = c', options: { webcompat: true } },
+    { code: '[[async()]] = c', options: { webcompat: true } },
+    { code: 'for ([async()] of c);', options: { webcompat: true } },
+    { code: 'let [async()] = c;', options: { webcompat: true } },
+    { code: 'try {} catch ([async()]) {}', options: { webcompat: true } },
   ]);
 
   pass('Expressions - Array (pass)', [
@@ -950,5 +974,14 @@ describe('Expressions - Array', () => {
     { code: '[...{a = b} = c];', options: { ranges: true } },
     { code: '[a, {b}, c] = obj', options: { ranges: true } },
     { code: '[z++]', options: { ranges: true } },
+    { code: '[...!a || b]', options: { ranges: true } },
+    { code: '[...(a) + b]', options: { ranges: true } },
+    { code: '[...-a ? b : c]', options: { ranges: true } },
+    { code: '[...(a).x = b]', options: { ranges: true } },
+    // A call is still an assignment target for web compatibility outside a pattern
+    { code: '[f() = 1]', options: { webcompat: true } },
+    { code: '[async() = 1]', options: { webcompat: true } },
+    { code: '[f().x, async().y = 1] = c', options: { webcompat: true } },
+    { code: 'for (f() of c);', options: { webcompat: true } },
   ]);
 });

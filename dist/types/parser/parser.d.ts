@@ -1,5 +1,5 @@
 import { AssignmentTargetKind, DestructuringKind, Flags, type Location } from '../common.ts';
-import { Errors } from '../errors.ts';
+import { Errors, ParseError } from '../errors.ts';
 import type * as ESTree from '../estree.ts';
 import { Features } from '../features.ts';
 import { type InternalOptions, type NormalizedOptions } from '../options.ts';
@@ -25,6 +25,7 @@ export declare class Parser {
     startLine: number;
     tokenValue: any;
     tokenRaw: string;
+    templateEscapeError: ParseError | undefined;
     tokenRegExp: void | {
         pattern: string;
         flags: string;
@@ -35,6 +36,9 @@ export declare class Parser {
     assignable: AssignmentTargetKind;
     destructible: DestructuringKind;
     strictReservedRange: [Location, Location] | null;
+    invalidTargetRange: [Location, Location] | null;
+    shorthandInitRange: [Location, Location] | null;
+    noContinuationAt: number;
     firstAwaitLocation: {
         start: Location;
         end: Location;
